@@ -1,1 +1,410 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+    --azul-principal: #2563EB;
+    --azul-secundario: #1E3A8A;
+    --celeste: #DBEAFE;
+
+    --fondo: #F8FAFC;
+    --blanco: #FFFFFF;
+
+    --texto: #1F2937;
+    --texto-secundario: #6B7280;
+
+    --verde: #22C55E;
+    --amarillo: #F59E0B;
+    --rojo: #EF4444;
+}
+
+body {
+    background-color: var(--fondo);
+    color: var(--texto);
+    margin: 0;
+    padding: 0;
+}
+
+#sidebar {
+    width: 260px;
+    min-width: 260px;
+    min-height: 100vh;
+    background-color: var(--azul-secundario);
+    color: var(--blanco);
+}
+
+/* Logo  */
+.logo-sidebar {
+    width: 160px;        
+    height: auto;
+    border-radius: 12px; 
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Enlaces del menú */
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--blanco);
+}
+
+.menu-item.active {
+    background: var(--blanco);
+    color: var(--azul-secundario);
+    font-weight: bold;
+}
+
+.placeholder-imagen{
+    width:100%;
+    height:400px;
+    border-radius:20px;
+    background-color:var(--celeste);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:var(--azul-secundario);
+    font-size:24px;
+    font-weight:bold;
+}
+#sidebar{
+
+    width:260px;
+
+    min-height:100vh;
+
+    background:#1F4E79;
+
+    color:white;
+
+}
+
+.menu-item{
+
+    display:block;
+
+    padding:14px;
+
+    color:white;
+
+    text-decoration:none;
+
+    border-radius:10px;
+
+    margin-bottom:8px;
+
+    transition:.3s;
+
+}
+
+.menu-item:hover{
+
+    background:rgba(255,255,255,.15);
+
+}
+
+.menu-item.active{
+
+    background:white;
+
+    color:#1F4E79;
+
+    font-weight:bold;
+
+}
+
+/* --- ANIMACIONES --- */
+
+@keyframes fadeInHeroText {
+  from {
+    opacity: 0;
+    transform: translateY(15px); 
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRightHeroImg {
+  from {
+    opacity: 0;
+    transform: translateX(40px); 
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hero-content { 
+  animation-name: fadeInHeroText;
+  animation-duration: 0.5s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards; 
+}
+
+.hero-image-container { 
+  animation-name: slideInRightHeroImg;
+  animation-duration: 0.5s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+/* EFECTOS HOVER PARA TARJETAS  */
+.card-paso {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform, box-shadow; 
+}
+
+.card-paso:hover {
+  transform: translateY(-8px) scale(1.03);
+  
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* PANTALLA DE REGISTRO*/
+
+@keyframes fadeInRegistro {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.registro-ilustracion, .form-animado {
+    animation: fadeInRegistro 0.5s ease-out forwards;
+}
+
+/* Interacción suave con la imagen */
+.registro-ilustracion {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.registro-ilustracion:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 2. Iluminación y animación al dar clic en las cajas de texto */
+.form-control, .form-select {
+    border: 1.5px solid #E5E7EB !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--azul-principal) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15) !important;
+    outline: none !important;
+}
+
+/* 3. Elevación y sombra en el botón Registrarse */
+.btn-primary {
+    background-color: var(--azul-principal) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 12px 24px !important;
+    font-weight: 600 !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--azul-secundario) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3) !important;
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/*  DASHBOARD DEL ESTUDIANTE*/
+
+
+body {
+    background-color: #F8FAFC !important; 
+}
+
+/* 2. Barra Superior (Topbar) */
+.navbar, header, topbar {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #E2E8F0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Campo de búsqueda mejorado */
+input[type="search"], .form-control[placeholder*="Buscar"] {
+    background-color: #F1F5F9 !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 8px 16px !important;
+    transition: all 0.25s ease !important;
+}
+
+input[type="search"]:focus, .form-control[placeholder*="Buscar"]:focus {
+    background-color: #FFFFFF !important;
+    border-color: var(--azul-principal) !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+}
+
+
+.btn-icon, .nav-icon {
+    border-radius: 50% !important;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-icon:hover, .nav-icon:hover {
+    background-color: #F1F5F9;
+    transform: translateY(-1px);
+}
+
+
+.sidebar, nav.col-md-3, nav.col-lg-2 {
+    background-color: #2D4A77 !important; 
+    transition: all 0.3s ease;
+}
+
+.sidebar a, .nav-link {
+    border-radius: 10px !important;
+    margin: 4px 12px !important;
+    padding: 10px 16px !important;
+    font-weight: 500;
+    transition: all 0.2s ease !important;
+}
+
+.sidebar a:hover, .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    transform: translateX(4px);
+}
+
+.sidebar a.active, .nav-link.active {
+    background-color: #FFFFFF !important;
+    color: var(--azul-principal) !important;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card-stat, .card {
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.card-stat:hover, .card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Estilos para los íconos dentro de las tarjetas */
+.card .icon-box, .card svg, .card i {
+    padding: 10px;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+}
+
+.card:hover .icon-box, .card:hover svg, .card:hover i {
+    transform: scale(1.08);
+}
+
+
+.card-blue { background-color: #EFF6FF !important; color: #2563EB !important; }
+.card-green { background-color: #F0FDF4 !important; color: #16A34A !important; }
+.card-yellow { background-color: #FEFCE8 !important; color: #CA8A04 !important; }
+.card-red { background-color: #FEF2F2 !important; color: #DC2626 !important; }
+
+
+.banner-tutor, .card-banner {
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
+}
+
+.btn-buscar-tutor {
+    border-radius: 10px !important;
+    padding: 10px 22px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2) !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-buscar-tutor:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3) !important;
+}
+
+
+/* Contenedor principal del sidebar */
+.sidebar-custom {
+    width: 260px;
+    min-width: 260px;
+    min-height: 100vh;
+    background-color: #2D4A77 !important; /* Tu azul característico */
+}
+
+/* Efecto suave para la tarjeta del logo */
+.logo-container {
+    transition: transform 0.3s ease;
+}
+
+.logo-container:hover {
+    transform: scale(1.03);
+}
+
+/* Enlaces del menú */
+.menu-item {
+    color: rgba(255, 255, 255, 0.75) !important;
+    text-decoration: none !important;
+    padding: 12px 18px !important;
+    border-radius: 12px !important;
+    transition: all 0.25s ease !important;
+}
+
+.menu-item:hover {
+    color: #FFFFFF !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    transform: translateX(4px);
+}
+
+.menu-item.active {
+    background-color: #FFFFFF !important;
+    color: var(--azul-principal) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15) !important;
+}
+
+.menu-item.active i {
+    color: var(--azul-principal) !important;
+}
+
+
+.menu-logout {
+    color: #F87171 !important; 
+}
+
+.menu-logout:hover {
+    background-color: rgba(239, 68, 68, 0.12) !important;
+    color: #EF4444 !important;
+}
+
+
+.position-relative .form-control.ps-5 {
+    padding-left: 2.5rem !important; 
+}

@@ -1,0 +1,170 @@
+<div class="d-flex">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside id="sidebar" class="sidebar-custom d-flex flex-column justify-content-between p-3">
+        <div>
+            <!-- Logo estilizado y ampliado -->
+            <div class="text-center py-2 px-2">
+                <div class="logo-container bg-white p-2 rounded-4 shadow-sm d-inline-block w-100">
+                    <img src="/img/logo.jpeg" alt="UniMentor Logo" class="img-fluid d-block mx-auto" style="max-height: 95px; width: auto; object-fit: contain;">
+                </div>
+            </div>
+
+            <hr class="text-white border-opacity-15 my-3">
+
+            <!-- Menú de navegación -->
+            <nav class="nav flex-column gap-2">
+                <a routerLink="/tutor/dashboard" class="menu-item active d-flex align-items-center gap-3">
+                    <i class="bi bi-house-door-fill fs-5"></i>
+                    <span class="fw-medium">Inicio</span>
+                </a>
+                <a routerLink="/tutor/solicitudes" class="menu-item d-flex align-items-center gap-3">
+                    <i class="bi bi-envelope-paper fs-5"></i>
+                    <span class="fw-medium">Solicitudes</span>
+                </a>
+                <a routerLink="/tutor/editar-perfil" class="menu-item d-flex align-items-center gap-3">
+                    <i class="bi bi-person-circle fs-5"></i>
+                    <span class="fw-medium">Mi perfil</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Cerrar sesión -->
+        <div class="pt-3">
+            <hr class="text-white border-opacity-15 mb-3">
+            <a (click)="cerrarSesion()" class="menu-item menu-logout d-flex align-items-center gap-3" style="cursor: pointer;">
+                <i class="bi bi-box-arrow-right fs-5"></i>
+                <span class="fw-medium">Cerrar sesión</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ===================== CONTENIDO ===================== -->
+    <div class="flex-grow-1">
+
+        <!-- TOPBAR -->
+        <header class="bg-white border-bottom sticky-top">
+            <div class="container-fluid px-4 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <!-- Buscador con lupa alineada -->
+                    <div class="position-relative" style="width: 380px; max-width: 100%;">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-6" style="z-index: 5;"></i>
+                        <input type="text" class="form-control ps-5" placeholder="Buscar alumnos, solicitudes...">
+                    </div>
+
+                    <!-- Botones de acción y Avatar -->
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="bi bi-bell fs-5"></i>
+                        </button>
+
+                        <button class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="bi bi-chat-dots fs-5"></i>
+                        </button>
+
+                        <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
+
+                        <a routerLink="/tutor/editar-perfil" class="d-block">
+                            <img src="/img/avatar.png" width="42" height="42" class="rounded-circle border" alt="Usuario">
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <!-- ===================== MAIN ===================== -->
+        <main class="container-fluid p-4">
+
+            <h2 class="fw-bold text-dark mb-1">Hola, {{ usuario?.nombre || 'Tutor' }} 👋</h2>
+            <p class="text-secondary mb-4">Bienvenido nuevamente a UniMentor.</p>
+
+            <!-- ===================== TARJETAS ===================== -->
+            <div class="row g-4 mt-1">
+
+                <!-- Pendientes -->
+                <div class="col-12 col-md-4">
+                    <div class="card card-stat border-0 shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted fw-medium fs-7 d-block mb-1">Solicitudes pendientes</span>
+                                <h2 class="fw-bold mb-0 text-dark">{{ pendientes }}</h2>
+                            </div>
+                            <div class="icon-box card-yellow rounded-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                                <i class="bi bi-hourglass-split fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aceptadas -->
+                <div class="col-12 col-md-4">
+                    <div class="card card-stat border-0 shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted fw-medium fs-7 d-block mb-1">Tutorías aceptadas</span>
+                                <h2 class="fw-bold mb-0 text-dark">{{ aceptadas }}</h2>
+                            </div>
+                            <div class="icon-box card-green rounded-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                                <i class="bi bi-check-circle-fill fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ingresos -->
+                <div class="col-12 col-md-4">
+                    <div class="card card-stat border-0 shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted fw-medium fs-7 d-block mb-1">Ingresos estimados</span>
+                                <h2 class="fw-bold mb-0 text-dark">${{ ingresos }}</h2>
+                            </div>
+                            <div class="icon-box card-blue rounded-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
+                                <i class="bi bi-cash-stack fs-3"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===================== SOLICITUDES ===================== -->
+            <div class="card banner-tutor border-0 mt-4">
+                <div class="card-body p-4 p-md-4">
+                    <h4 class="fw-bold text-dark mb-4">Solicitudes recibidas</h4>
+
+                    @for (solicitud of misSolicitudes; track solicitud.id) {
+                        <div class="card shadow-sm border-0 rounded-4 mb-3">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold">{{ solicitud.alumno }}</h5>
+                                <p class="mb-1"><strong>Materia:</strong> {{ solicitud.materia }}</p>
+                                <p class="mb-1"><strong>Modalidad:</strong> {{ solicitud.modalidad }}</p>
+                                <p class="mb-3"><strong>Estado:</strong> {{ solicitud.estado }}</p>
+
+                                @if (solicitud.estado === 'Pendiente') {
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-success" (click)="cambiarEstado(solicitud.id, 'Aceptada')">
+                                            Aceptar
+                                        </button>
+                                        <button class="btn btn-danger" (click)="cambiarEstado(solicitud.id, 'Rechazada')">
+                                            Rechazar
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    } @empty {
+                        <div class="alert alert-info mb-0 rounded-3 border-0">
+                            Aún no tienes solicitudes de tutoría.
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+</div>

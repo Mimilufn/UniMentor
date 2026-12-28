@@ -1,0 +1,131 @@
+<!-- Barra de navegación -->
+<nav class="navbar bg-white shadow-sm fixed-top">
+    <div class="container d-flex align-items-center justify-content-start">
+        <a class="navbar-brand d-flex align-items-center gap-3 fw-bold fs-3 text-dark" routerLink="/">
+            <img src="/img/log.png" alt="UniMentor Logo" height="50" class="d-inline-block align-text-top">
+            <span>UniMentor</span>
+        </a>
+    </div>
+</nav>
+
+<section class="container py-5" style="padding-top: 90px !important;">
+    <div class="row align-items-center">
+
+        <!-- Ilustración -->
+        <div class="col-lg-6 text-center mb-4 mb-lg-0">
+            <div class="placeholder-imagen d-inline-block p-2 rounded-4 registro-ilustracion" style="height: auto; min-height: initial; width: fit-content;">
+                <img src="/img/reg.png" alt="UniMentor Ilustración" class="img-fluid rounded-3 d-block" style="max-height: 400px; width: auto;">
+            </div>
+            <p class="mt-4 fs-5">
+                <strong>
+                    Comparte tu conocimiento y ayuda a otros estudiantes.
+                </strong>
+            </p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="col-lg-6 form-animado">
+            <div class="mx-auto" style="max-width: 480px;">
+                <h1 class="fw-bold">Crear una cuenta</h1>
+                <p class="text-secondary mb-4">
+                    Regístrate para comenzar a utilizar UniMentor.
+                </p>
+
+                <form (ngSubmit)="onSubmit()">
+                    <!-- 1. Tipo de cuenta -->
+                    <div class="mb-3">
+                        <label for="tipoUsuario" class="form-label fw-bold">Tipo de cuenta</label>
+                        <select class="form-select" id="tipoUsuario" name="tipo" [(ngModel)]="tipo" required>
+                            <option value="" disabled>Seleccione una opción</option>
+                            <option value="alumno">Alumno</option>
+                            <option value="tutor">Tutor</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Nombre(s) -->
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre(s)</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" [(ngModel)]="nombre" placeholder="Ingresa tu nombre" required>
+                    </div>
+
+                    <!-- 3. Apellidos -->
+                    <div class="mb-3">
+                        <label for="apellidos" class="form-label">Apellidos</label>
+                        <input type="text" class="form-control" id="apellidos" name="apellidos" [(ngModel)]="apellidos" placeholder="Ingresa tus apellidos" required>
+                    </div>
+
+                    <!-- 4. Correo -->
+                    <div class="mb-3">
+                        <label for="correo" class="form-label">Correo electrónico</label>
+                        <input type="email" class="form-control" id="correo" name="correo" [(ngModel)]="correo" placeholder="ejemplo@correo.com" required>
+                    </div>
+
+                    <!-- 5. Contraseña -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password" [(ngModel)]="password" required>
+                    </div>
+
+                    <!-- 6. Confirmar contraseña -->
+                    <div class="mb-3">
+                        <label for="confirmarPassword" class="form-label">Confirmar contraseña</label>
+                        <input type="password" class="form-control" id="confirmarPassword" name="confirmarPassword" [(ngModel)]="confirmarPassword" required>
+                    </div>
+
+                    <!-- 7. Campos específicos (dinámicos) -->
+                    @if (tipo === 'alumno' || tipo === 'tutor') {
+                        <div class="mb-3">
+                            <label for="universidad" class="form-label">Universidad</label>
+                            <input type="text" class="form-control" id="universidad" name="universidad" [(ngModel)]="universidad" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="carrera" class="form-label">Carrera</label>
+                            <input type="text" class="form-control" id="carrera" name="carrera" [(ngModel)]="carrera" required>
+                        </div>
+                    }
+
+                    @if (tipo === 'alumno') {
+                        <div class="mb-3">
+                            <label for="semestre" class="form-label">Semestre</label>
+                            <input type="number" class="form-control" id="semestre" name="semestre" [(ngModel)]="semestre" min="1" max="12" required>
+                        </div>
+                    }
+
+                    @if (tipo === 'tutor') {
+                        <div class="mb-3">
+                            <label for="materia" class="form-label">Materia</label>
+                            <input type="text" class="form-control" id="materia" name="materia" [(ngModel)]="materia" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modalidad" class="form-label">Modalidad</label>
+                            <select class="form-select" id="modalidad" name="modalidad" [(ngModel)]="modalidad" required>
+                                <option value="" disabled>Seleccione modalidad</option>
+                                <option value="Presencial">Presencial</option>
+                                <option value="En línea">En línea</option>
+                                <option value="Ambas">Ambas</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="precio" class="form-label">Precio por hora ($)</label>
+                            <input type="number" class="form-control" id="precio" name="precio" [(ngModel)]="precio" required>
+                        </div>
+                    }
+
+                    <!-- 8. Botones de Acción -->
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            Registrarse
+                        </button>
+                        <a routerLink="/login" class="btn btn-outline-primary">
+                            Ya tengo una cuenta
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
