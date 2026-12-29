@@ -1,3 +1,71 @@
 .form-check-input {
   border-color: #94a3b8;
 }
+.campo-unimentor {
+    height: 46px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-unimentor:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.btn-ojo {
+    border-radius: 0 10px 10px 0;
+    border-color: #d1d5db;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.btn-unimentor-primary {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    height: 48px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-unimentor-primary:hover:not(:disabled) {
+    background-color: #1E3A8A;
+}
+
+.btn-unimentor-primary:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.btn-unimentor-primary:disabled {
+    background-color: #93c5fd;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+.btn-unimentor-secondary {
+    background-color: #FFFFFF;
+    color: #2563EB;
+    height: 48px;
+    line-height: 46px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1.5px solid #2563EB;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-unimentor-secondary:hover {
+    background-color: #DBEAFE;
+    color: #1E3A8A;
+}
+
+.alerta-error {
+    background-color: #fef2f2;
+    color: #EF4444;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}

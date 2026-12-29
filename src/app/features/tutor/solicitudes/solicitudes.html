@@ -3,7 +3,6 @@
     <!-- ===================== SIDEBAR TUTOR ===================== -->
     <aside id="sidebar" class="sidebar-custom d-flex flex-column justify-content-between p-3">
         <div>
-            <!-- Logo -->
             <div class="text-center py-2 px-2">
                 <div class="logo-container bg-white p-2 rounded-4 shadow-sm d-inline-block w-100">
                     <img src="/img/logo.jpeg" alt="UniMentor Logo" class="img-fluid d-block mx-auto" style="max-height: 95px; width: auto; object-fit: contain;">
@@ -12,7 +11,6 @@
 
             <hr class="text-white border-opacity-15 my-3">
 
-            <!-- Menú de navegación del Tutor -->
             <nav class="nav flex-column gap-2">
                 <a routerLink="/tutor/dashboard" class="menu-item d-flex align-items-center gap-3">
                     <i class="bi bi-house-door-fill fs-5"></i>
@@ -29,13 +27,15 @@
             </nav>
         </div>
 
-        <!-- Cerrar Sesión -->
         <div class="pt-3">
             <hr class="text-white border-opacity-15 mb-3">
-            <a (click)="cerrarSesion()" class="menu-item menu-logout d-flex align-items-center gap-3" style="cursor: pointer;">
+            <button
+                type="button"
+                (click)="abrirModalLogout()"
+                class="menu-item menu-logout d-flex align-items-center gap-3 w-100 border-0 bg-transparent text-start">
                 <i class="bi bi-box-arrow-right fs-5"></i>
                 <span class="fw-medium">Cerrar sesión</span>
-            </a>
+            </button>
         </div>
     </aside>
 
@@ -45,29 +45,29 @@
         <!-- TOPBAR -->
         <header class="bg-white border-bottom sticky-top">
             <div class="container-fluid px-4 py-3">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-center gap-3">
 
                     <div class="position-relative" style="width: 380px; max-width: 100%;">
                         <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-6" style="z-index: 5;"></i>
                         <input
                             type="text"
-                            class="form-control ps-5"
+                            class="form-control ps-5 campo-busqueda"
                             placeholder="Buscar alumnos o materias..."
                             [(ngModel)]="textoBusqueda"
                             (input)="filtrar()">
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Notificaciones">
                             <i class="bi bi-bell fs-5"></i>
                         </button>
-                        <button class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Mensajes">
                             <i class="bi bi-chat-dots fs-5"></i>
                         </button>
 
                         <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
 
-                        <a routerLink="/tutor/editar-perfil" class="d-block">
+                        <a routerLink="/tutor/editar-perfil" class="d-block" title="Mi perfil">
                             <img src="/img/avatar.png" width="42" height="42" class="rounded-circle border" alt="Tutor">
                         </a>
                     </div>
@@ -79,95 +79,202 @@
         <!-- MAIN -->
         <main class="container-fluid p-4">
 
+            <!-- Alertas personalizadas -->
+            @if (errorMsg) {
+                <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>{{ errorMsg }}</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="cargarSolicitudes()">
+                        Reintentar
+                    </button>
+                </div>
+            }
+
+            @if (exitoMsg) {
+                <div class="alerta-exito d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>{{ exitoMsg }}</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-sm" (click)="exitoMsg = ''"></button>
+                </div>
+            }
+
             <!-- Encabezado -->
-            <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
                     <h3 class="fw-bold text-dark mb-1">Solicitudes y Tutorías Impartidas</h3>
                     <p class="text-muted mb-0">Gestiona las solicitudes enviadas por los alumnos y revisa tus sesiones.</p>
                 </div>
             </div>
 
-            <!-- Contenedor de tarjetas -->
-            <div class="row g-4">
-                @for (solicitud of solicitudesFiltradas; track solicitud.id) {
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
-                            <div class="card-body p-4 d-flex flex-column">
-
-                                <!-- Badge y fecha -->
-                                <div class="d-flex justify-content-between align-items-start mb-3">
-                                    <span class="badge rounded-pill px-3 py-2 fw-semibold fs-7"
-                                          [ngClass]="{
-                                            'bg-warning text-dark': solicitud.estado === 'Pendiente',
-                                            'bg-success text-white': solicitud.estado === 'Aceptada',
-                                            'bg-danger text-white': solicitud.estado === 'Rechazada',
-                                            'bg-primary text-white': solicitud.estado === 'Finalizada'
-                                          }">
-                                        {{ solicitud.estado }}
-                                    </span>
-                                    <small class="text-muted fs-7">
-                                        <i class="bi bi-calendar3 me-1"></i>{{ solicitud.fechaSolicitud }}
-                                    </small>
-                                </div>
-
-                                <!-- Materia y alumno -->
-                                <h5 class="fw-bold text-dark mb-1">{{ solicitud.materia }}</h5>
-                                <p class="text-muted mb-3 fs-7">
-                                    <i class="bi bi-person me-1"></i>Alumno: <strong>{{ solicitud.alumno }}</strong>
-                                </p>
-
-                                <!-- Detalles -->
-                                <div class="bg-light rounded-3 p-3 mb-3 flex-grow-1">
-                                    <div class="d-flex justify-content-between mb-2 fs-7">
-                                        <span class="text-muted">Correo alumno:</span>
-                                        <span class="fw-medium text-dark">{{ solicitud.correoAlumno }}</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between mb-2 fs-7">
-                                        <span class="text-muted">Modalidad:</span>
-                                        <span class="fw-medium text-dark">{{ solicitud.modalidad }}</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between fs-7">
-                                        <span class="text-muted">Precio pactado:</span>
-                                        <span class="fw-bold text-primary">${{ solicitud.precio }} / hr</span>
-                                    </div>
-                                </div>
-
-                                <!-- Acciones -->
-                                @if (solicitud.estado === 'Pendiente') {
-                                    <div class="d-flex gap-2 mt-auto">
-                                        <button
-                                            (click)="cambiarEstado(solicitud.id, 'Aceptada')"
-                                            class="btn btn-success w-100 py-2 rounded-3 fw-bold fs-7 d-flex align-items-center justify-content-center gap-1">
-                                            <i class="bi bi-check-lg fs-6"></i> Aceptar
-                                        </button>
-                                        <button
-                                            (click)="cambiarEstado(solicitud.id, 'Rechazada')"
-                                            class="btn btn-outline-danger w-100 py-2 rounded-3 fw-bold fs-7 d-flex align-items-center justify-content-center gap-1">
-                                            <i class="bi bi-x-lg fs-6"></i> Rechazar
-                                        </button>
-                                    </div>
-                                } @else {
-                                    <div class="text-center pt-2 border-top text-muted fs-7">
-                                        Solicitud finalizada
-                                    </div>
-                                }
-
-                            </div>
-                        </div>
-                    </div>
-                } @empty {
-                    <div class="col-12">
-                        <div class="card border-0 shadow-sm p-5 text-center rounded-4">
-                            <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
-                            <h5 class="fw-bold text-dark">No tienes solicitudes pendientes</h5>
-                            <p class="text-muted mb-0">Las nuevas solicitudes de alumnos aparecerán aquí.</p>
-                        </div>
-                    </div>
+            <!-- Pestañas de filtro por estado -->
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @for (estado of ['Todas', 'Pendiente', 'Aceptada', 'Rechazada', 'Finalizada']; track estado) {
+                    <button
+                        type="button"
+                        class="btn btn-sm rounded-pill px-3 py-2 fw-medium"
+                        [class.btn-tab-activo]="filtroEstado === estado"
+                        [class.btn-tab-inactivo]="filtroEstado !== estado"
+                        (click)="cambiarFiltroEstado($any(estado))">
+                        {{ estado === 'Pendiente' ? 'Pendientes' : estado === 'Aceptada' ? 'Aceptadas' : estado === 'Rechazada' ? 'Rechazadas' : estado === 'Finalizada' ? 'Finalizadas' : 'Todas' }}
+                    </button>
                 }
             </div>
+
+            <!-- Skeleton de carga -->
+            @if (cargando) {
+                <div class="row g-4">
+                    @for (i of [1, 2, 3]; track i) {
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="card border-0 shadow-sm rounded-4 p-4">
+                                <div class="skeleton skeleton-badge mb-3"></div>
+                                <div class="skeleton skeleton-title mb-2"></div>
+                                <div class="skeleton skeleton-line mb-3"></div>
+                                <div class="skeleton skeleton-box mb-3"></div>
+                                <div class="skeleton skeleton-btn"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <!-- Contenedor de tarjetas -->
+                <div class="row g-4">
+                    @for (solicitud of solicitudesFiltradas; track solicitud.id) {
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="card card-solicitud border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                                <div class="card-body p-4 d-flex flex-column">
+
+                                    <!-- Badge y fecha -->
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <span class="badge rounded-pill px-3 py-2 fw-semibold fs-7"
+                                              [ngClass]="{
+                                                'bg-warning-subtle text-warning-emphasis': solicitud.estado === 'Pendiente',
+                                                'bg-success-subtle text-success': solicitud.estado === 'Aceptada',
+                                                'bg-danger-subtle text-danger': solicitud.estado === 'Rechazada',
+                                                'bg-primary-subtle text-primary': solicitud.estado === 'Finalizada'
+                                              }">
+                                            {{ solicitud.estado }}
+                                        </span>
+                                        @if (solicitud.fechaSolicitud) {
+                                            <small class="text-muted fs-7">
+                                                <i class="bi bi-calendar3 me-1"></i>{{ solicitud.fechaSolicitud | date:'mediumDate' }}
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <!-- Materia y alumno -->
+                                    <h5 class="fw-bold text-dark mb-1">{{ solicitud.materia }}</h5>
+                                    <p class="text-muted mb-3 fs-7">
+                                        <i class="bi bi-person me-1"></i>Alumno: <strong>{{ solicitud.alumno }}</strong>
+                                    </p>
+
+                                    <!-- Detalles -->
+                                    <div class="bg-light rounded-3 p-3 mb-3 flex-grow-1">
+                                        <div class="d-flex justify-content-between gap-2 mb-2 fs-7">
+                                            <span class="text-muted text-nowrap">Correo alumno:</span>
+                                            <span class="fw-medium text-dark text-break text-end">{{ solicitud.correoAlumno }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2 fs-7">
+                                            <span class="text-muted">Modalidad:</span>
+                                            <span class="fw-medium text-dark">{{ solicitud.modalidad }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between fs-7">
+                                            <span class="text-muted">Precio pactado:</span>
+                                            <span class="fw-bold text-primary">{{ solicitud.precio | currency:'MXN':'symbol-narrow':'1.0-0' }} / hr</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Acciones -->
+                                    @if (solicitud.estado === 'Pendiente') {
+                                        <div class="d-flex gap-2 mt-auto">
+                                            <button
+                                                type="button"
+                                                [disabled]="procesandoId === solicitud.id"
+                                                (click)="cambiarEstado(solicitud, 'Aceptada')"
+                                                class="btn btn-success w-100 py-2 rounded-3 fw-bold fs-7 d-flex align-items-center justify-content-center gap-1">
+                                                @if (procesandoId === solicitud.id) {
+                                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                                } @else {
+                                                    <i class="bi bi-check-lg fs-6"></i>
+                                                }
+                                                <span>Aceptar</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                [disabled]="procesandoId === solicitud.id"
+                                                (click)="cambiarEstado(solicitud, 'Rechazada')"
+                                                class="btn btn-outline-danger w-100 py-2 rounded-3 fw-bold fs-7 d-flex align-items-center justify-content-center gap-1">
+                                                <i class="bi bi-x-lg fs-6"></i> Rechazar
+                                            </button>
+                                        </div>
+                                    } @else {
+                                        <div class="text-center pt-2 border-top text-muted fs-7 fw-medium">
+                                            Solicitud {{ solicitud.estado.toLowerCase() }}
+                                        </div>
+                                    }
+
+                                </div>
+                            </div>
+                        </div>
+                    } @empty {
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm p-5 text-center rounded-4">
+                                <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                                <h5 class="fw-bold text-dark">No hay solicitudes para mostrar</h5>
+                                <p class="text-muted mb-0">
+                                    @if (textoBusqueda || filtroEstado !== 'Todas') {
+                                        Prueba cambiando el filtro de estado o el texto de búsqueda.
+                                    } @else {
+                                        Las nuevas solicitudes de alumnos aparecerán aquí.
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
 
         </main>
 
     </div>
 
 </div>
+
+<!-- Modal personalizado para confirmar cierre de sesión -->
+@if (mostrarModalLogout) {
+    <div class="modal-backdrop-unimentor" (click)="cancelarLogout()">
+        <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
+            <div class="icono-logout mx-auto mb-3">
+                <i class="bi bi-box-arrow-right"></i>
+            </div>
+            <h4 class="fw-bold mb-2">¿Cerrar sesión?</h4>
+            <p class="text-secondary mb-4">
+                Tendrás que volver a ingresar tu correo y contraseña para acceder a tus tutorías.
+            </p>
+            <div class="d-flex gap-2">
+                <button
+                    type="button"
+                    class="btn btn-light flex-fill rounded-3 fw-semibold"
+                    [disabled]="cerrandoSesion"
+                    (click)="cancelarLogout()">
+                    Cancelar
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-danger flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
+                    [disabled]="cerrandoSesion"
+                    (click)="confirmarLogout()">
+                    @if (cerrandoSesion) {
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <span>Saliendo...</span>
+                    } @else {
+                        <span>Sí, salir</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+}

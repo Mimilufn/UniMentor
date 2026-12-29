@@ -16,110 +16,170 @@
             <div class="placeholder-imagen d-inline-block p-2 rounded-4 registro-ilustracion" style="height: auto; min-height: initial; width: fit-content;">
                 <img src="/img/reg.png" alt="UniMentor Ilustración" class="img-fluid rounded-3 d-block" style="max-height: 400px; width: auto;">
             </div>
-            <p class="mt-4 fs-5">
-                <strong>
-                    Comparte tu conocimiento y ayuda a otros estudiantes.
-                </strong>
+            <p class="mt-4 fs-5 text-dark">
+                <strong>Comparte conocimiento, crea oportunidades.</strong>
             </p>
         </div>
 
         <!-- Formulario -->
         <div class="col-lg-6 form-animado">
-            <div class="mx-auto" style="max-width: 480px;">
-                <h1 class="fw-bold">Crear una cuenta</h1>
+            <div class="mx-auto bg-white p-4 p-md-5 rounded-4 shadow-sm" style="max-width: 500px;">
+                <h1 class="fw-bold mb-1">Crear una cuenta</h1>
                 <p class="text-secondary mb-4">
-                    Regístrate para comenzar a utilizar UniMentor.
+                    Completa la siguiente información para comenzar en UniMentor.
                 </p>
 
                 <form (ngSubmit)="onSubmit()">
                     <!-- 1. Tipo de cuenta -->
                     <div class="mb-3">
-                        <label for="tipoUsuario" class="form-label fw-bold">Tipo de cuenta</label>
-                        <select class="form-select" id="tipoUsuario" name="tipo" [(ngModel)]="tipo" required>
+                        <label for="tipoUsuario" class="form-label fw-semibold">Tipo de cuenta</label>
+                        <select class="form-select campo-unimentor" id="tipoUsuario" name="tipo" [(ngModel)]="tipo" required>
                             <option value="" disabled>Seleccione una opción</option>
-                            <option value="alumno">Alumno</option>
-                            <option value="tutor">Tutor</option>
+                            <option value="alumno">Soy estudiante</option>
+                            <option value="tutor">Quiero ser tutor</option>
                         </select>
                     </div>
 
-                    <!-- 2. Nombre(s) -->
-                    <div class="mb-3">
-                        <label for="nombre" class="form-label">Nombre(s)</label>
-                        <input type="text" class="form-control" id="nombre" name="nombre" [(ngModel)]="nombre" placeholder="Ingresa tu nombre" required>
-                    </div>
-
-                    <!-- 3. Apellidos -->
-                    <div class="mb-3">
-                        <label for="apellidos" class="form-label">Apellidos</label>
-                        <input type="text" class="form-control" id="apellidos" name="apellidos" [(ngModel)]="apellidos" placeholder="Ingresa tus apellidos" required>
-                    </div>
-
-                    <!-- 4. Correo -->
-                    <div class="mb-3">
-                        <label for="correo" class="form-label">Correo electrónico</label>
-                        <input type="email" class="form-control" id="correo" name="correo" [(ngModel)]="correo" placeholder="ejemplo@correo.com" required>
-                    </div>
-
-                    <!-- 5. Contraseña -->
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Contraseña</label>
-                        <input type="password" class="form-control" id="password" name="password" [(ngModel)]="password" required>
-                    </div>
-
-                    <!-- 6. Confirmar contraseña -->
-                    <div class="mb-3">
-                        <label for="confirmarPassword" class="form-label">Confirmar contraseña</label>
-                        <input type="password" class="form-control" id="confirmarPassword" name="confirmarPassword" [(ngModel)]="confirmarPassword" required>
-                    </div>
-
-                    <!-- 7. Campos específicos (dinámicos) -->
-                    @if (tipo === 'alumno' || tipo === 'tutor') {
-                        <div class="mb-3">
-                            <label for="universidad" class="form-label">Universidad</label>
-                            <input type="text" class="form-control" id="universidad" name="universidad" [(ngModel)]="universidad" required>
+                    <!-- 2. Nombre(s) y Apellidos en una fila -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label fw-semibold">Nombre(s)</label>
+                            <input type="text" class="form-control campo-unimentor" id="nombre" name="nombre" [(ngModel)]="nombre" placeholder="Tu nombre" required>
                         </div>
+                        <div class="col-md-6">
+                            <label for="apellidos" class="form-label fw-semibold">Apellidos</label>
+                            <input type="text" class="form-control campo-unimentor" id="apellidos" name="apellidos" [(ngModel)]="apellidos" placeholder="Tus apellidos" required>
+                        </div>
+                    </div>
 
-                        <div class="mb-3">
-                            <label for="carrera" class="form-label">Carrera</label>
-                            <input type="text" class="form-control" id="carrera" name="carrera" [(ngModel)]="carrera" required>
+                    <!-- 3. Correo -->
+                    <div class="mb-3">
+                        <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+                        <input
+                            type="email"
+                            class="form-control campo-unimentor"
+                            [class.is-invalid]="correo && !correoValido"
+                            id="correo"
+                            name="correo"
+                            [(ngModel)]="correo"
+                            placeholder="ejemplo@universidad.edu"
+                            required>
+                        @if (correo && !correoValido) {
+                            <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+                        }
+                    </div>
+
+                    <!-- 4. Contraseña -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Contraseña</label>
+                        <div class="input-group">
+                            <input
+                                [type]="mostrarPassword ? 'text' : 'password'"
+                                class="form-control campo-unimentor"
+                                [class.is-invalid]="password && !passwordValida"
+                                id="password"
+                                name="password"
+                                [(ngModel)]="password"
+                                placeholder="Mínimo 8 caracteres"
+                                required>
+                            <button type="button" class="btn btn-outline-secondary btn-ojo" (click)="mostrarPassword = !mostrarPassword">
+                                {{ mostrarPassword ? 'Ocultar' : 'Ver' }}
+                            </button>
+                        </div>
+                        @if (password && !passwordValida) {
+                            <small class="text-danger mt-1 d-block">La contraseña debe contener al menos 8 caracteres.</small>
+                        }
+                    </div>
+
+                    <!-- 5. Confirmar contraseña -->
+                    <div class="mb-3">
+                        <label for="confirmarPassword" class="form-label fw-semibold">Confirmar contraseña</label>
+                        <div class="input-group">
+                            <input
+                                [type]="mostrarConfirmarPassword ? 'text' : 'password'"
+                                class="form-control campo-unimentor"
+                                [class.is-invalid]="confirmarPassword && !passwordsCoinciden"
+                                id="confirmarPassword"
+                                name="confirmarPassword"
+                                [(ngModel)]="confirmarPassword"
+                                placeholder="Repite tu contraseña"
+                                required>
+                            <button type="button" class="btn btn-outline-secondary btn-ojo" (click)="mostrarConfirmarPassword = !mostrarConfirmarPassword">
+                                {{ mostrarConfirmarPassword ? 'Ocultar' : 'Ver' }}
+                            </button>
+                        </div>
+                        @if (confirmarPassword && !passwordsCoinciden) {
+                            <small class="text-danger mt-1 d-block">Las contraseñas no coinciden.</small>
+                        }
+                    </div>
+
+                    <!-- 6. Campos específicos dinámicos -->
+                    @if (tipo === 'alumno' || tipo === 'tutor') {
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="universidad" class="form-label fw-semibold">Universidad</label>
+                                <input type="text" class="form-control campo-unimentor" id="universidad" name="universidad" [(ngModel)]="universidad" placeholder="Ej. UAQ, UNAM" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="carrera" class="form-label fw-semibold">Carrera</label>
+                                <input type="text" class="form-control campo-unimentor" id="carrera" name="carrera" [(ngModel)]="carrera" placeholder="Ej. Ing. en Software" required>
+                            </div>
                         </div>
                     }
 
                     @if (tipo === 'alumno') {
                         <div class="mb-3">
-                            <label for="semestre" class="form-label">Semestre</label>
-                            <input type="number" class="form-control" id="semestre" name="semestre" [(ngModel)]="semestre" min="1" max="12" required>
+                            <label for="semestre" class="form-label fw-semibold">Semestre / Cuatrimestre</label>
+                            <input type="number" class="form-control campo-unimentor" id="semestre" name="semestre" [(ngModel)]="semestre" min="1" max="12" placeholder="Ej. 4" required>
                         </div>
                     }
 
                     @if (tipo === 'tutor') {
                         <div class="mb-3">
-                            <label for="materia" class="form-label">Materia</label>
-                            <input type="text" class="form-control" id="materia" name="materia" [(ngModel)]="materia" required>
+                            <label for="materia" class="form-label fw-semibold">Materia principal</label>
+                            <input type="text" class="form-control campo-unimentor" id="materia" name="materia" [(ngModel)]="materia" placeholder="Ej. Cálculo Integral" required>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="modalidad" class="form-label">Modalidad</label>
-                            <select class="form-select" id="modalidad" name="modalidad" [(ngModel)]="modalidad" required>
-                                <option value="" disabled>Seleccione modalidad</option>
-                                <option value="Presencial">Presencial</option>
-                                <option value="En línea">En línea</option>
-                                <option value="Ambas">Ambas</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="precio" class="form-label">Precio por hora ($)</label>
-                            <input type="number" class="form-control" id="precio" name="precio" [(ngModel)]="precio" required>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="modalidad" class="form-label fw-semibold">Modalidad</label>
+                                <select class="form-select campo-unimentor" id="modalidad" name="modalidad" [(ngModel)]="modalidad" required>
+                                    <option value="" disabled>Seleccione modalidad</option>
+                                    <option value="Presencial">Presencial</option>
+                                    <option value="En línea">En línea</option>
+                                    <option value="Ambas">Ambas</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="precio" class="form-label fw-semibold">Precio por hora ($)</label>
+                                <input type="number" class="form-control campo-unimentor" id="precio" name="precio" [(ngModel)]="precio" min="0" placeholder="Ej. 150" required>
+                            </div>
                         </div>
                     }
 
-                    <!-- 8. Botones de Acción -->
+                    <!-- Alerta de error personalizada -->
+                    @if (errorMsg) {
+                        <div class="alerta-error d-flex align-items-center gap-2 mb-3">
+                            <span>⚠️</span>
+                            <span>{{ errorMsg }}</span>
+                        </div>
+                    }
+
+                    <!-- Botones de Acción -->
                     <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary">
-                            Registrarse
+                        <button
+                            type="submit"
+                            class="btn btn-unimentor-primary d-flex align-items-center justify-content-center gap-2"
+                            [disabled]="cargando || !formularioListo">
+                            @if (cargando) {
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                <span>Creando cuenta...</span>
+                            } @else {
+                                <span>Crear cuenta</span>
+                            }
                         </button>
-                        <a routerLink="/login" class="btn btn-outline-primary">
+
+                        <a routerLink="/login" class="btn btn-unimentor-secondary text-center text-decoration-none">
                             Ya tengo una cuenta
                         </a>
                     </div>
@@ -129,3 +189,22 @@
 
     </div>
 </section>
+
+<!-- Modal de éxito personalizado (estilo UniMentor) -->
+@if (mostrarModalExito) {
+    <div class="modal-backdrop-unimentor">
+        <div class="modal-card-unimentor text-center">
+            <div class="icono-exito mx-auto mb-3">✓</div>
+            <h3 class="fw-bold mb-2">¡Bienvenido a UniMentor!</h3>
+            <p class="text-secondary mb-4">
+                Tu cuenta ha sido creada correctamente.
+                @if (tipo === 'tutor') {
+                    <br><small class="d-block mt-2">Tu perfil de tutor quedará sujeto a revisión antes de aparecer en las búsquedas.</small>
+                }
+            </p>
+            <button type="button" class="btn btn-unimentor-primary w-100" (click)="irALogin()">
+                Ir a iniciar sesión
+            </button>
+        </div>
+    </div>
+}

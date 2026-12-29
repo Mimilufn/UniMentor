@@ -10,23 +10,70 @@ import { DashboardTutor } from './features/tutor/dashboard-tutor/dashboard-tutor
 import { PerfilTutor } from './features/tutor/perfil-tutor/perfil-tutor';
 import { EditarPerfilTutor } from './features/tutor/editar-perfil-tutor/editar-perfil-tutor';
 import { Solicitudes } from './features/tutor/solicitudes/solicitudes';
+import { authGuard } from './guards/auth.guard';
+import { guestGuard } from './guards/guest.guard';
+
+
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
+  { path: 'login', component: Login, canActivate: [guestGuard] },
+  { path: 'registro', component: Registro, canActivate: [guestGuard] },
 
-  // Alumno
-  { path: 'alumno/dashboard', component: DashboardAlumno },
-  { path: 'alumno/perfil', component: PerfilAlumno },
-  { path: 'alumno/buscar-tutores', component: BuscarTutores },
-  { path: 'alumno/mis-tutorias', component: MisTutorias },
+  // Alumno (protegidas)
+  {
+    path: 'alumno/dashboard',
+    component: DashboardAlumno,
+    canActivate: [authGuard],
+    data: { rol: 'alumno' }
+  },
+  {
+    path: 'alumno/perfil',
+    component: PerfilAlumno,
+    canActivate: [authGuard],
+    data: { rol: 'alumno' }
+  },
+  {
+    path: 'alumno/buscar-tutores',
+    component: BuscarTutores,
+    canActivate: [authGuard],
+    data: { rol: 'alumno' }
+  },
+  {
+    path: 'alumno/mis-tutorias',
+    component: MisTutorias,
+    canActivate: [authGuard],
+    data: { rol: 'alumno' }
+  },
 
-  // Tutor
-  { path: 'tutor/dashboard', component: DashboardTutor },
-  { path: 'tutor/perfil', component: PerfilTutor },
-  { path: 'tutor/editar-perfil', component: EditarPerfilTutor },
-  { path: 'tutor/solicitudes', component: Solicitudes },
+  // Tutor (protegidas)
+  {
+    path: 'tutor/dashboard',
+    component: DashboardTutor,
+    canActivate: [authGuard],
+    data: { rol: 'tutor' }
+  },
+  {
+    path: 'tutor/perfil',
+    component: PerfilTutor,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'tutor/editar-perfil',
+    component: EditarPerfilTutor,
+    canActivate: [authGuard],
+    data: { rol: 'tutor' }
+  },
+  {
+    path: 'tutor/solicitudes',
+    component: Solicitudes,
+    canActivate: [authGuard],
+    data: { rol: 'tutor' }
+  },
 
   { path: '**', redirectTo: 'login' }
+  // ...
+
 ];

@@ -3,7 +3,6 @@
     <!-- ===================== SIDEBAR ===================== -->
     <aside id="sidebar" class="sidebar-custom d-flex flex-column justify-content-between p-3">
         <div>
-            <!-- Logo estilizado y amplio -->
             <div class="text-center py-2 px-2">
                 <div class="logo-container bg-white p-2 rounded-4 shadow-sm d-inline-block w-100">
                     <img src="/img/logo.jpeg" alt="UniMentor Logo" class="img-fluid d-block mx-auto" style="max-height: 95px; width: auto; object-fit: contain;">
@@ -12,7 +11,6 @@
 
             <hr class="text-white border-opacity-15 my-3">
 
-            <!-- Menú de navegación -->
             <nav class="nav flex-column gap-2">
                 <a routerLink="/alumno/dashboard" class="menu-item d-flex align-items-center gap-3">
                     <i class="bi bi-house-door-fill fs-5"></i>
@@ -33,13 +31,15 @@
             </nav>
         </div>
 
-        <!-- Botón Cerrar sesión -->
         <div class="pt-3">
             <hr class="text-white border-opacity-15 mb-3">
-            <a (click)="cerrarSesion()" class="menu-item menu-logout d-flex align-items-center gap-3" style="cursor: pointer;">
+            <button
+                type="button"
+                (click)="abrirModalLogout()"
+                class="menu-item menu-logout d-flex align-items-center gap-3 w-100 border-0 bg-transparent text-start">
                 <i class="bi bi-box-arrow-right fs-5"></i>
                 <span class="fw-medium">Cerrar sesión</span>
-            </a>
+            </button>
         </div>
     </aside>
 
@@ -49,27 +49,30 @@
         <!-- TOPBAR -->
         <header class="bg-white border-bottom sticky-top">
             <div class="container-fluid px-4 py-3">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-center gap-3">
 
-                    <!-- Buscador en el Header -->
                     <div class="position-relative" style="width: 380px; max-width: 100%;">
                         <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-6" style="z-index: 5;"></i>
-                        <input type="text" class="form-control ps-5" placeholder="Buscar materias, tutores..." [(ngModel)]="filtroMateria" (input)="filtrar()">
+                        <input
+                            type="text"
+                            class="form-control ps-5 campo-unimentor"
+                            placeholder="Buscar materias, tutores..."
+                            [(ngModel)]="filtroMateria"
+                            (input)="filtrar()">
                     </div>
 
-                    <!-- Botones de Acción y Avatar -->
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Notificaciones">
                             <i class="bi bi-bell fs-5"></i>
                         </button>
 
-                        <button class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Mensajes">
                             <i class="bi bi-chat-dots fs-5"></i>
                         </button>
 
                         <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
 
-                        <a routerLink="/alumno/perfil" class="d-block">
+                        <a routerLink="/alumno/perfil" class="d-block" title="Mi perfil">
                             <img src="/img/avatar.png" width="42" height="42" class="rounded-circle border" alt="Usuario">
                         </a>
                     </div>
@@ -81,28 +84,52 @@
         <!-- MAIN -->
         <main class="container-fluid p-4">
 
+            @if (errorMsg) {
+                <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>{{ errorMsg }}</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="cargarTutores()">
+                        Reintentar
+                    </button>
+                </div>
+            }
+
             <div class="row g-4">
 
                 <!-- Panel de filtros -->
                 <div class="col-12 col-xl-4 col-lg-4">
-                    <div class="card border-0 shadow-sm p-3 rounded-4">
+                    <div class="card border-0 shadow-sm p-3 rounded-4 sticky-filtros">
                         <div class="card-body p-2">
-                            <h5 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
-                                <i class="bi bi-sliders text-primary"></i>
-                                <span>Filtrar tutores</span>
-                            </h5>
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                    <i class="bi bi-sliders text-primary"></i>
+                                    <span>Filtrar tutores</span>
+                                </h5>
+                                @if (hayFiltrosActivos) {
+                                    <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" (click)="limpiarFiltros()">
+                                        Limpiar
+                                    </button>
+                                }
+                            </div>
 
                             <div class="mb-3">
-                                <label class="form-label text-muted fs-7 fw-medium">Materia</label>
+                                <label class="form-label text-muted fs-7 fw-medium">Materia o nombre</label>
                                 <div class="position-relative">
                                     <i class="bi bi-book position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="z-index: 5;"></i>
-                                    <input type="text" [(ngModel)]="filtroMateria" class="form-control ps-5" placeholder="Ej. Cálculo, BD...">
+                                    <input
+                                        type="text"
+                                        [(ngModel)]="filtroMateria"
+                                        (input)="filtrar()"
+                                        class="form-control ps-5 campo-unimentor"
+                                        placeholder="Ej. Cálculo, BD...">
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label text-muted fs-7 fw-medium">Modalidad</label>
-                                <select [(ngModel)]="filtroModalidad" class="form-select">
+                                <select [(ngModel)]="filtroModalidad" (change)="filtrar()" class="form-select campo-unimentor">
                                     <option value="">Todas</option>
                                     <option value="Presencial">Presencial</option>
                                     <option value="En línea">En línea</option>
@@ -114,14 +141,19 @@
                                 <label class="form-label text-muted fs-7 fw-medium">Precio máximo ($)</label>
                                 <div class="position-relative">
                                     <i class="bi bi-currency-dollar position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="z-index: 5;"></i>
-                                    <input type="number" [(ngModel)]="filtroPrecio" class="form-control ps-5" placeholder="Ej. 500">
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        [(ngModel)]="filtroPrecio"
+                                        (input)="filtrar()"
+                                        class="form-control ps-5 campo-unimentor"
+                                        placeholder="Ej. 500">
                                 </div>
                             </div>
 
-                            <!-- Botones -->
-                            <button (click)="filtrar()" class="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-2 rounded-3 shadow-sm">
+                            <button type="button" (click)="filtrar()" class="btn btn-unimentor-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-2 rounded-3 shadow-sm">
                                 <i class="bi bi-search"></i>
-                                <span>Buscar</span>
+                                <span>Aplicar filtros</span>
                             </button>
 
                             <a routerLink="/alumno/dashboard" class="btn btn-light text-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2 rounded-3">
@@ -136,48 +168,83 @@
                 <div class="col-12 col-xl-8 col-lg-8">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <h4 class="fw-bold text-dark mb-0">Tutores disponibles</h4>
+                        @if (!cargando) {
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">
+                                {{ tutoresFiltrados.length }} {{ tutoresFiltrados.length === 1 ? 'resultado' : 'resultados' }}
+                            </span>
+                        }
                     </div>
 
-                    <div class="row g-3">
-                        @for (tutor of tutoresFiltrados; track tutor.correo) {
-                            <div class="col-lg-6">
-                                <div class="card shadow-sm border-0 h-100 rounded-4">
-                                    <div class="card-body d-flex flex-column justify-content-between p-4">
-                                        <div>
-                                            <h4 class="card-title fw-bold mb-3">
-                                                {{ tutor.nombre }} {{ tutor.apellidos || '' }}
-                                            </h4>
+                    @if (cargando) {
+                        <div class="row g-3">
+                            @for (i of [1, 2, 3, 4]; track i) {
+                                <div class="col-lg-6">
+                                    <div class="card shadow-sm border-0 h-100 rounded-4 p-4">
+                                        <div class="skeleton skeleton-title mb-3"></div>
+                                        <div class="skeleton skeleton-line mb-2"></div>
+                                        <div class="skeleton skeleton-line mb-2"></div>
+                                        <div class="skeleton skeleton-line short mb-4"></div>
+                                        <div class="skeleton skeleton-btn"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <div class="row g-3">
+                            @for (tutor of tutoresFiltrados; track tutor.id) {
+                                <div class="col-lg-6">
+                                    <div class="card card-tutor shadow-sm border-0 h-100 rounded-4">
+                                        <div class="card-body d-flex flex-column justify-content-between p-4">
+                                            <div>
+                                                <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                                    <div>
+                                                        <h5 class="card-title fw-bold mb-1 text-dark">
+                                                            {{ tutor.nombre }} {{ tutor.apellidos }}
+                                                        </h5>
+                                                        @if (tutor.carrera) {
+                                                            <small class="text-muted">{{ tutor.carrera }}</small>
+                                                        }
+                                                    </div>
+                                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-medium text-nowrap">
+                                                        {{ tutor.modalidad }}
+                                                    </span>
+                                                </div>
 
-                                            <p class="card-text mb-2">
-                                                <span class="fw-bold d-block text-secondary">Materia:</span>
-                                                {{ tutor.materia }}
-                                            </p>
+                                                <div class="mb-2 d-flex align-items-center gap-2 text-secondary">
+                                                    <i class="bi bi-book text-primary"></i>
+                                                    <span><strong>Materia:</strong> {{ tutor.materia }}</span>
+                                                </div>
 
-                                            <p class="card-text mb-2">
-                                                <span class="fw-bold d-block text-secondary">Modalidad:</span>
-                                                {{ tutor.modalidad }}
-                                            </p>
+                                                <div class="mb-3 d-flex align-items-center gap-2 text-secondary">
+                                                    <i class="bi bi-cash-coin text-success"></i>
+                                                    <span><strong>Precio:</strong> {{ tutor.precio | currency:'MXN':'symbol-narrow':'1.0-0' }} / hora</span>
+                                                </div>
+                                            </div>
 
-                                            <p class="card-text mb-3">
-                                                <span class="fw-bold d-block text-secondary">Precio:</span>
-                                                ${{ tutor.precio }} / hora
-                                            </p>
-                                        </div>
-
-                                        <div class="text-center mt-3">
-                                            <button class="btn btn-outline-primary w-100" (click)="verPerfil(tutor)">
-                                                Ver perfil
-                                            </button>
+                                            <div class="mt-3">
+                                                <button type="button" class="btn btn-unimentor-secondary w-100" (click)="verPerfil(tutor)">
+                                                    Ver perfil
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        } @empty {
-                            <div class="col-12">
-                                <p class="text-secondary text-center py-4">No se encontraron tutores disponibles.</p>
-                            </div>
-                        }
-                    </div>
+                            } @empty {
+                                <div class="col-12">
+                                    <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-3">
+                                        <i class="bi bi-search text-muted mb-3" style="font-size: 2.5rem;"></i>
+                                        <h5 class="fw-bold text-dark mb-1">No se encontraron tutores</h5>
+                                        <p class="text-secondary mb-3">Prueba cambiando la materia, modalidad o precio máximo.</p>
+                                        @if (hayFiltrosActivos) {
+                                            <button type="button" class="btn btn-unimentor-primary mx-auto px-4" (click)="limpiarFiltros()">
+                                                Limpiar filtros
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
                 </div>
 
             </div>
@@ -187,3 +254,39 @@
     </div>
 
 </div>
+
+<!-- Modal personalizado para confirmar cierre de sesión -->
+@if (mostrarModalLogout) {
+    <div class="modal-backdrop-unimentor" (click)="cancelarLogout()">
+        <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
+            <div class="icono-logout mx-auto mb-3">
+                <i class="bi bi-box-arrow-right"></i>
+            </div>
+            <h4 class="fw-bold mb-2">¿Cerrar sesión?</h4>
+            <p class="text-secondary mb-4">
+                Tendrás que volver a ingresar tu correo y contraseña para acceder a tus tutorías.
+            </p>
+            <div class="d-flex gap-2">
+                <button
+                    type="button"
+                    class="btn btn-light flex-fill rounded-3 fw-semibold"
+                    [disabled]="cerrandoSesion"
+                    (click)="cancelarLogout()">
+                    Cancelar
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-danger flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
+                    [disabled]="cerrandoSesion"
+                    (click)="confirmarLogout()">
+                    @if (cerrandoSesion) {
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <span>Saliendo...</span>
+                    } @else {
+                        <span>Sí, salir</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+}

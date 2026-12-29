@@ -1,0 +1,119 @@
+/* Campos uniformes UniMentor */
+.campo-unimentor {
+    height: 46px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-unimentor:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.btn-ojo {
+    border-radius: 0 10px 10px 0;
+    border-color: #d1d5db;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Botón principal UniMentor */
+.btn-unimentor-primary {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    height: 48px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+    transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-unimentor-primary:hover:not(:disabled) {
+    background-color: #1E3A8A;
+}
+
+.btn-unimentor-primary:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.btn-unimentor-primary:disabled {
+    background-color: #93c5fd;
+    color: #FFFFFF;
+    cursor: not-allowed;
+}
+
+/* Botón secundario UniMentor */
+.btn-unimentor-secondary {
+    background-color: #FFFFFF;
+    color: #2563EB;
+    height: 48px;
+    line-height: 46px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1.5px solid #2563EB;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-unimentor-secondary:hover {
+    background-color: #DBEAFE;
+    color: #1E3A8A;
+}
+
+/* Alerta de error personalizada */
+.alerta-error {
+    background-color: #fef2f2;
+    color: #EF4444;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Modal de éxito personalizado */
+.modal-backdrop-unimentor {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 16px;
+    animation: fadeIn 0.25s ease;
+}
+
+.modal-card-unimentor {
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 32px 28px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    animation: scaleUp 0.25s ease;
+}
+
+.icono-exito {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #dcfce7;
+    color: #22C55E;
+    font-size: 32px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scaleUp {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}

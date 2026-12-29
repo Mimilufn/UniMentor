@@ -8,8 +8,8 @@
     </div>
 </nav>
 
-<!-- Contenido principal con margen superior para no taparse con el navbar fijo -->
-<section class="container d-flex align-items-center justify-content-center" style="min-height: 100vh; padding-top: 76px;">
+<!-- Contenido principal -->
+<section class="container d-flex align-items-center justify-content-center" style="min-height: 100vh; padding-top: 90px; padding-bottom: 40px;">
     <div class="row align-items-center w-100 g-5">
 
         <!-- Columna izquierda: Ilustración -->
@@ -17,70 +17,99 @@
             <div class="placeholder-imagen d-inline-block p-2 rounded-4 registro-ilustracion" style="height: auto; min-height: initial; width: fit-content;">
                 <img src="/img/logi.png" alt="UniMentor Ilustración" class="img-fluid rounded-3 d-block">
             </div>
-            <p class="mt-4 fs-5">
-                <strong>
-                    El conocimiento compartido impulsa el éxito académico.
-                </strong>
+            <p class="mt-4 fs-5 text-dark">
+                <strong>El conocimiento compartido impulsa el éxito académico.</strong>
             </p>
         </div>
 
         <!-- Columna derecha: Formulario -->
         <div class="col-lg-6 form-animado">
-            <h1 class="fw-bold">Bienvenido de nuevo</h1>
-            <p class="text-secondary mb-4">Inicia sesión para continuar con tus tutorías.</p>
+            <div class="mx-auto bg-white p-4 p-md-5 rounded-4 shadow-sm" style="max-width: 480px;">
+                <h1 class="fw-bold mb-1">Bienvenido de nuevo</h1>
+                <p class="text-secondary mb-4">Inicia sesión para continuar con tus tutorías.</p>
 
-            <form (ngSubmit)="onSubmit()">
-                <!-- Correo -->
-                <div class="mb-3">
-                    <label for="correo" class="form-label">Correo electrónico</label>
-                    <input 
-                        type="email" 
-                        class="form-control" 
-                        id="correo" 
-                        name="correo"
-                        [(ngModel)]="correo"
-                        placeholder="correo@ejemplo.com" 
-                        required>
-                </div>
-
-                <!-- Contraseña -->
-                <div class="mb-3">
-                    <label for="password" class="form-label">Contraseña</label>
-                    <input 
-                        type="password" 
-                        class="form-control" 
-                        id="password" 
-                        name="password"
-                        [(ngModel)]="password"
-                        placeholder="********" 
-                        required>
-                </div>
-
-                <!-- Recordar sesión y Recuperar contraseña -->
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div class="form-check">
-                        <input 
-                            class="form-check-input" 
-                            type="checkbox" 
-                            id="rememberMe"
-                            name="rememberMe"
-                            [(ngModel)]="rememberMe">
-                        <label class="form-check-label" for="rememberMe">
-                            Recordar mi sesión
-                        </label>
+                <form (ngSubmit)="onSubmit()">
+                    <!-- Correo -->
+                    <div class="mb-3">
+                        <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+                        <input
+                            type="email"
+                            class="form-control campo-unimentor"
+                            [class.is-invalid]="correo && !correoValido"
+                            id="correo"
+                            name="correo"
+                            [(ngModel)]="correo"
+                            placeholder="ejemplo@universidad.edu"
+                            required>
+                        @if (correo && !correoValido) {
+                            <div class="invalid-feedback">Introduce un correo electrónico válido.</div>
+                        }
                     </div>
-                    <a routerLink="/recuperar" class="text-decoration-none">¿Olvidaste tu contraseña?</a>
-                </div>
 
-                <!-- Botones -->
-                <button type="submit" class="btn btn-primary w-100 mb-3">
-                    Iniciar sesión
-                </button>
+                    <!-- Contraseña -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Contraseña</label>
+                        <div class="input-group">
+                            <input
+                                [type]="mostrarPassword ? 'text' : 'password'"
+                                class="form-control campo-unimentor"
+                                id="password"
+                                name="password"
+                                [(ngModel)]="password"
+                                placeholder="Ingresa tu contraseña"
+                                required>
+                            <button type="button" class="btn btn-outline-secondary btn-ojo" (click)="mostrarPassword = !mostrarPassword">
+                                {{ mostrarPassword ? 'Ocultar' : 'Ver' }}
+                            </button>
+                        </div>
+                    </div>
 
-                <a routerLink="/registro" class="btn btn-outline-primary w-100">
-                    Crear una cuenta
-                </a>
-            </form>
+                    <!-- Recordar sesión y Recuperar contraseña -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="rememberMe"
+                                name="rememberMe"
+                                [(ngModel)]="rememberMe">
+                            <label class="form-check-label text-secondary" for="rememberMe">
+                                Recordar mi sesión
+                            </label>
+                        </div>
+                        <a routerLink="/recuperar" class="text-decoration-none fw-medium" style="color: #2563EB;">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+
+                    <!-- Alerta de error personalizada -->
+                    @if (errorMsg) {
+                        <div class="alerta-error d-flex align-items-center gap-2 mb-3">
+                            <span>⚠️</span>
+                            <span>{{ errorMsg }}</span>
+                        </div>
+                    }
+
+                    <!-- Botones -->
+                    <div class="d-grid gap-2">
+                        <button
+                            type="submit"
+                            class="btn btn-unimentor-primary d-flex align-items-center justify-content-center gap-2"
+                            [disabled]="cargando || !formularioListo">
+                            @if (cargando) {
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                <span>Iniciando sesión...</span>
+                            } @else {
+                                <span>Iniciar sesión</span>
+                            }
+                        </button>
+
+                        <a routerLink="/registro" class="btn btn-unimentor-secondary text-center text-decoration-none">
+                            Crear una cuenta
+                        </a>
+                    </div>
+                </form>
+            </div>
         </div>
 
     </div>
