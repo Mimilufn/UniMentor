@@ -1,310 +1,202 @@
-<div class="d-flex">
+<app-layout rol="tutor" placeholderBusqueda="Buscar materias, solicitudes...">
 
-    <!-- ===================== SIDEBAR TUTOR ===================== -->
-    <aside id="sidebar" class="sidebar-custom d-flex flex-column justify-content-between p-3">
-        <div>
-            <div class="text-center py-2 px-2">
-                <div class="logo-container bg-white p-2 rounded-4 shadow-sm d-inline-block w-100">
-                    <img src="/img/logo.jpeg" alt="UniMentor Logo" class="img-fluid d-block mx-auto" style="max-height: 95px; width: auto; object-fit: contain;">
-                </div>
-            </div>
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
 
-            <hr class="text-white border-opacity-15 my-3">
-
-            <nav class="nav flex-column gap-2">
-                <a routerLink="/tutor/dashboard" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-house-door-fill fs-5"></i>
-                    <span class="fw-medium">Inicio</span>
-                </a>
-                <a routerLink="/tutor/solicitudes" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-calendar-check fs-5"></i>
-                    <span class="fw-medium">Mis tutorías</span>
-                </a>
-                <a routerLink="/tutor/editar-perfil" class="menu-item active d-flex align-items-center gap-3">
-                    <i class="bi bi-person-circle fs-5"></i>
-                    <span class="fw-medium">Mi perfil</span>
-                </a>
-            </nav>
+      @if (errorMsg) {
+        <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ errorMsg }}</span>
+          </div>
+          <button type="button" class="btn-close btn-close-sm" (click)="errorMsg = ''"></button>
         </div>
+      }
 
-        <div class="pt-3">
-            <hr class="text-white border-opacity-15 mb-3">
-            <button
-                type="button"
-                (click)="abrirModalLogout()"
-                class="menu-item menu-logout d-flex align-items-center gap-3 w-100 border-0 bg-transparent text-start">
-                <i class="bi bi-box-arrow-right fs-5"></i>
-                <span class="fw-medium">Cerrar sesión</span>
-            </button>
+      @if (exitoMsg) {
+        <div class="alerta-exito d-flex align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ exitoMsg }}</span>
+          </div>
+          <button type="button" class="btn-close btn-close-sm" (click)="exitoMsg = ''"></button>
         </div>
-    </aside>
+      }
 
-    <!-- ===================== CONTENIDO PRINCIPAL ===================== -->
-    <div class="flex-grow-1">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="banner-perfil position-relative" style="height: 110px;"></div>
 
-        <!-- TOPBAR -->
-        <header class="bg-white border-bottom sticky-top">
-            <div class="container-fluid px-4 py-3">
-                <div class="d-flex justify-content-between align-items-center gap-3">
+        <div class="card-body px-4 pb-4 pt-0">
+          <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3" style="margin-top: -45px;">
+            <img
+              src="/img/avatar.png"
+              class="rounded-circle border border-4 border-white shadow-sm bg-white"
+              width="110"
+              height="110"
+              style="object-fit: cover; z-index: 2;"
+              alt="Avatar Tutor">
 
-                    <div class="position-relative" style="width: 380px; max-width: 100%;">
-                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-6" style="z-index: 5;"></i>
-                        <input type="text" [(ngModel)]="busqueda" class="form-control ps-5 campo-busqueda" placeholder="Buscar materias, tutorías...">
-                    </div>
+            <div class="text-center text-md-start pt-md-4 mb-1 w-100">
+              @if (cargando) {
+                <div class="skeleton skeleton-title mb-2 mx-auto mx-md-0"></div>
+                <div class="skeleton skeleton-badge mx-auto mx-md-0"></div>
+              } @else {
+                <h3 class="fw-bold text-dark mb-1">{{ usuario?.nombre }} {{ usuario?.apellidos }}</h3>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-7 fw-semibold">
+                  Tutor Académico
+                </span>
+              }
+            </div>
+          </div>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Notificaciones">
-                            <i class="bi bi-bell fs-5"></i>
-                        </button>
-                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Mensajes">
-                            <i class="bi bi-chat-dots fs-5"></i>
-                        </button>
+          <hr class="my-4 text-muted opacity-25">
 
-                        <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
-
-                        <a routerLink="/tutor/editar-perfil" class="d-block" title="Mi perfil">
-                            <img src="/img/avatar.png" width="42" height="42" class="rounded-circle border" alt="Tutor">
-                        </a>
-                    </div>
-
+          @if (cargando) {
+            <div class="row g-3">
+              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div class="col-12 col-md-6">
+                  <div class="skeleton skeleton-label mb-2"></div>
+                  <div class="skeleton skeleton-input"></div>
                 </div>
+              }
             </div>
-        </header>
-
-        <!-- MAIN -->
-        <main class="container-fluid p-4">
-
-            <div class="row justify-content-center">
-                <div class="col-12 col-xl-9">
-
-                    <!-- Alertas personalizadas -->
-                    @if (errorMsg) {
-                        <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi bi-exclamation-triangle-fill"></i>
-                                <span>{{ errorMsg }}</span>
-                            </div>
-                            <button type="button" class="btn-close btn-close-sm" (click)="errorMsg = ''"></button>
-                        </div>
-                    }
-
-                    @if (exitoMsg) {
-                        <div class="alerta-exito d-flex align-items-center justify-content-between gap-2 mb-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill"></i>
-                                <span>{{ exitoMsg }}</span>
-                            </div>
-                            <button type="button" class="btn-close btn-close-sm" (click)="exitoMsg = ''"></button>
-                        </div>
-                    }
-
-                    <!-- Tarjeta Principal del Perfil -->
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-
-                        <!-- Header Banner -->
-                        <div class="banner-perfil position-relative" style="height: 110px;"></div>
-
-                        <div class="card-body px-4 pb-4 pt-0">
-                            <!-- Avatar y Título -->
-                            <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3" style="margin-top: -45px;">
-                                <img src="/img/avatar.png" class="rounded-circle border border-4 border-white shadow-sm bg-white" width="110" height="110" style="object-fit: cover; z-index: 2;" alt="Avatar Tutor">
-
-                                <div class="text-center text-md-start pt-md-4 mb-1 w-100">
-                                    @if (cargando) {
-                                        <div class="skeleton skeleton-title mb-2 mx-auto mx-md-0"></div>
-                                        <div class="skeleton skeleton-badge mx-auto mx-md-0"></div>
-                                    } @else {
-                                        <h3 class="fw-bold text-dark mb-1">{{ usuario?.nombre }} {{ usuario?.apellidos || '' }}</h3>
-                                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-7 fw-semibold">
-                                            Tutor Académico
-                                        </span>
-                                    }
-                                </div>
-                            </div>
-
-                            <hr class="my-4 text-muted opacity-25">
-
-                            <!-- FORMULARIO -->
-                            @if (cargando) {
-                                <div class="row g-3">
-                                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) {
-                                        <div class="col-12 col-md-6">
-                                            <div class="skeleton skeleton-label mb-2"></div>
-                                            <div class="skeleton skeleton-input"></div>
-                                        </div>
-                                    }
-                                </div>
-                            } @else {
-                                <form (ngSubmit)="guardarCambios()">
-                                    <div class="row g-3">
-
-                                        <!-- Nombre -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Nombre</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-person"></i></span>
-                                                <input type="text" name="nombre" [(ngModel)]="nombre" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
-                                            </div>
-                                        </div>
-
-                                        <!-- Apellidos -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Apellidos</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-person"></i></span>
-                                                <input type="text" name="apellidos" [(ngModel)]="apellidos" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
-                                            </div>
-                                        </div>
-
-                                        <!-- Correo electrónico -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">
-                                                Correo electrónico
-                                                <small class="text-muted ms-1">(no editable)</small>
-                                            </label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-envelope"></i></span>
-                                                <input type="email" name="correo" [(ngModel)]="correo" class="form-control campo-perfil" disabled>
-                                            </div>
-                                        </div>
-
-                                        <!-- Universidad -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Universidad</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-building"></i></span>
-                                                <input type="text" name="universidad" [(ngModel)]="universidad" class="form-control campo-perfil" disabled>
-                                            </div>
-                                        </div>
-
-                                        <!-- Carrera -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Carrera</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-mortarboard"></i></span>
-                                                <input type="text" name="carrera" [(ngModel)]="carrera" class="form-control campo-perfil" disabled>
-                                            </div>
-                                        </div>
-
-                                        <!-- Semestre -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Semestre</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-hash"></i></span>
-                                                <input type="number" name="semestre" [(ngModel)]="semestre" class="form-control campo-perfil" disabled>
-                                            </div>
-                                        </div>
-
-                                        <!-- Materia impartida -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Materia impartida</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-book"></i></span>
-                                                <input type="text" name="materia" [(ngModel)]="materia" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
-                                            </div>
-                                        </div>
-
-                                        <!-- Modalidad de enseñanza -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Modalidad de enseñanza</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-laptop"></i></span>
-                                                <select name="modalidad" [(ngModel)]="modalidad" class="form-select campo-perfil" [disabled]="!editando || guardando">
-                                                    <option value="Presencial">Presencial</option>
-                                                    <option value="En línea">En línea</option>
-                                                    <option value="Ambas">Ambas</option>
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <!-- Precio por hora -->
-                                        <div class="col-12 col-md-6">
-                                            <label class="form-label fw-medium text-secondary fs-7">Precio por hora ($ MXN)</label>
-                                            <div class="input-group">
-                                                <span class="input-group-text text-muted"><i class="bi bi-currency-dollar"></i></span>
-                                                <input type="number" min="0" name="precio" [(ngModel)]="precio" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <hr class="my-4 text-muted opacity-25">
-
-                                    <!-- BOTONES DE ACCIÓN -->
-                                    <div class="d-flex flex-wrap justify-content-end gap-2">
-                                        <a routerLink="/tutor/dashboard" class="btn btn-light border px-4 rounded-3 text-secondary fw-medium">
-                                            <i class="bi bi-arrow-left me-1"></i> Regresar
-                                        </a>
-
-                                        @if (!editando) {
-                                            <button type="button" class="btn btn-warning px-4 rounded-3 text-dark fw-medium" (click)="activarEdicion()">
-                                                <i class="bi bi-pencil-square me-1"></i> Editar información
-                                            </button>
-                                        } @else {
-                                            <button type="button" class="btn btn-outline-secondary px-4 rounded-3 fw-medium" (click)="cancelarEdicion()" [disabled]="guardando">
-                                                Cancelar
-                                            </button>
-                                            <button
-                                                type="submit"
-                                                class="btn btn-unimentor-primary px-4 rounded-3 fw-semibold d-flex align-items-center gap-2"
-                                                [disabled]="guardando || !formularioValido || !hayCambios">
-                                                @if (guardando) {
-                                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                                                    <span>Guardando...</span>
-                                                } @else {
-                                                    <i class="bi bi-check-circle"></i>
-                                                    <span>Guardar cambios</span>
-                                                }
-                                            </button>
-                                        }
-                                    </div>
-                                </form>
-                            }
-
-                        </div>
-                    </div>
-
+          } @else {
+            <form (ngSubmit)="guardarCambios()">
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Nombre</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-person"></i></span>
+                    <input type="text" name="nombre" [(ngModel)]="nombre" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
+                  </div>
                 </div>
-            </div>
 
-        </main>
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Apellidos</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-person"></i></span>
+                    <input type="text" name="apellidos" [(ngModel)]="apellidos" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
+                  </div>
+                </div>
 
-    </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Correo electrónico <small class="text-muted">(no editable)</small></label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-envelope"></i></span>
+                    <input type="email" name="correo" [(ngModel)]="correo" class="form-control campo-perfil" disabled>
+                  </div>
+                </div>
 
-</div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Teléfono</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-telephone"></i></span>
+                    <input type="tel" name="telefono" [(ngModel)]="telefono" class="form-control campo-perfil" placeholder="Opcional" [disabled]="!editando || guardando">
+                  </div>
+                </div>
 
-<!-- Modal personalizado para confirmar cierre de sesión -->
-@if (mostrarModalLogout) {
-    <div class="modal-backdrop-unimentor" (click)="cancelarLogout()">
-        <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
-            <div class="icono-logout mx-auto mb-3">
-                <i class="bi bi-box-arrow-right"></i>
-            </div>
-            <h4 class="fw-bold mb-2">¿Cerrar sesión?</h4>
-            <p class="text-secondary mb-4">
-                Tendrás que volver a ingresar tu correo y contraseña para acceder a tus tutorías.
-            </p>
-            <div class="d-flex gap-2">
-                <button
-                    type="button"
-                    class="btn btn-light flex-fill rounded-3 fw-semibold"
-                    [disabled]="cerrandoSesion"
-                    (click)="cancelarLogout()">
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Universidad</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-building"></i></span>
+                    <input type="text" name="universidad" [(ngModel)]="universidad" class="form-control campo-perfil" disabled>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Carrera</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-mortarboard"></i></span>
+                    <input type="text" name="carrera" [(ngModel)]="carrera" class="form-control campo-perfil" disabled>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Materia principal</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-book"></i></span>
+                    <input type="text" name="materia" [(ngModel)]="materia" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Modalidad de enseñanza</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-laptop"></i></span>
+                    <select name="modalidad" [(ngModel)]="modalidad" class="form-select campo-perfil" [disabled]="!editando || guardando">
+                      <option value="Presencial">Presencial</option>
+                      <option value="En línea">En línea</option>
+                      <option value="Ambas">Ambas</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label fw-medium text-secondary small">Precio por hora ($ MXN)</label>
+                  <div class="input-group">
+                    <span class="input-group-text text-muted"><i class="bi bi-currency-dollar"></i></span>
+                    <input type="number" min="0" name="precio" [(ngModel)]="precio" class="form-control campo-perfil" [disabled]="!editando || guardando" required>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label fw-medium text-secondary small">Descripción personal</label>
+                  <textarea
+                    name="descripcion"
+                    rows="3"
+                    [(ngModel)]="descripcion"
+                    class="form-control campo-textarea"
+                    placeholder="Cuéntale a los estudiantes sobre tu metodología y fortalezas..."
+                    [disabled]="!editando || guardando"></textarea>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label fw-medium text-secondary small">Experiencia dando asesorías</label>
+                  <textarea
+                    name="experiencia"
+                    rows="2"
+                    [(ngModel)]="experiencia"
+                    class="form-control campo-textarea"
+                    placeholder="Ej. 2 años ayudando a estudiantes de primeros semestres..."
+                    [disabled]="!editando || guardando"></textarea>
+                </div>
+              </div>
+
+              <hr class="my-4 text-muted opacity-25">
+
+              <div class="d-flex flex-wrap justify-content-end gap-2">
+                <a routerLink="/tutor/dashboard" class="btn btn-light border px-4 rounded-3 text-secondary fw-medium">
+                  <i class="bi bi-arrow-left me-1"></i> Regresar
+                </a>
+
+                @if (!editando) {
+                  <button type="button" class="btn btn-warning px-4 rounded-3 text-dark fw-medium" (click)="activarEdicion()">
+                    <i class="bi bi-pencil-square me-1"></i> Editar información
+                  </button>
+                } @else {
+                  <button type="button" class="btn btn-outline-secondary px-4 rounded-3 fw-medium" (click)="cancelarEdicion()" [disabled]="guardando">
                     Cancelar
-                </button>
-                <button
-                    type="button"
-                    class="btn btn-danger flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
-                    [disabled]="cerrandoSesion"
-                    (click)="confirmarLogout()">
-                    @if (cerrandoSesion) {
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                        <span>Saliendo...</span>
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-unimentor-primary px-4 rounded-3 fw-semibold d-flex align-items-center gap-2"
+                    [disabled]="guardando || !formularioValido || !hayCambios">
+                    @if (guardando) {
+                      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                      <span>Guardando...</span>
                     } @else {
-                        <span>Sí, salir</span>
+                      <i class="bi bi-check-circle"></i>
+                      <span>Guardar cambios</span>
                     }
-                </button>
-            </div>
+                  </button>
+                }
+              </div>
+            </form>
+          }
         </div>
+      </div>
+
     </div>
-}
+  </div>
+
+</app-layout>

@@ -1,50 +1,42 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { SupabaseService } from '../../../services/supabase';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
+import { SolicitudesService } from '../../../services/solicitudes.service';
+import { EstadoSolicitud, SolicitudAlumnoItem } from '../../../models';
+import { AppLayout } from '../../../shared/app-layout/app-layout';
+import { ModalConfirmacion } from '../../../shared/modal-confirmacion/modal-confirmacion';
 
-interface TutoriaItem {
-  id: string;
-  tutor_id?: string;
-  tutorNombre: string;
-  materia: string;
-  modalidad: string;
-  precio: number;
-  fecha: string;
-  estado: 'Pendiente' | 'Aceptada' | 'Finalizada' | 'Rechazada' | string;
-}
+type FiltroEstadoAlumno = 'Todas' | 'Pendiente' | 'Aceptada' | 'Finalizada';
 
 @Component({
   selector: 'app-mis-tutorias',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, RouterLink, AppLayout, ModalConfirmacion],
   templateUrl: './mis-tutorias.html',
   styleUrl: './mis-tutorias.css'
 })
 export class MisTutorias implements OnInit {
-  private supabaseService = inject(SupabaseService);
-  private router = inject(Router);
+  private authService = inject(AuthService);
+  private solicitudesService = inject(SolicitudesService);
   private cdr = inject(ChangeDetectorRef);
 
   userId = '';
-  misTutorias: TutoriaItem[] = [];
-  tutoriasFiltradas: TutoriaItem[] = [];
+  tutorias: SolicitudAlumnoItem[] = [];
+  tutoriasFiltradas: SolicitudAlumnoItem[] = [];
 
-  // Filtros
+  filtroEstado: FiltroEstadoAlumno = 'Todas';
   busqueda = '';
-  filtroEstado: 'Todas' | 'Pendiente' | 'Aceptada' | 'Finalizada' = 'Todas';
 
-  // Estados de UI / UX
   cargando = true;
-  procesando = false;
   errorMsg = '';
   exitoMsg = '';
 
-  // Modales personalizados
-  mostrarModalLogout = false;
-  cerrandoSesion = false;
-  accionModal: { tipo: 'cancelar' | 'finalizar'; tutoria: TutoriaItem } | null = null;
+  // Modal de confirmación para finalizar o cancelar
+  modalVisible = false;
+  modalTipo: 'finalizar' | 'cancelar' = 'cancelar';
+  solicitudSeleccionada: SolicitudAlumnoItem | null = null;
+  procesando = false;
 
   async ngOnInit(): Promise<void> {
     await this.cargarTutorias();
@@ -56,159 +48,89 @@ export class MisTutorias implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      const { data: { session } } =
-        await this.supabaseService.supabase.auth.getSession();
+      const id = await this.authService.getUsuarioActualId();
+      if (!id) return;
+      this.userId = id;
 
-      if (!session?.user) {
-        this.router.navigate(['/login']);
-        return;
-      }
-
-      this.userId = session.user.id;
-
-      const { data: solicitudes, error: solError } =
-        await this.supabaseService.supabase
-          .from('solicitudes')
-          .select('*')
-          .eq('alumno_id', this.userId);
-
-      if (solError) throw solError;
-
-      if (solError) throw solError;
-
-      const lista = solicitudes || [];
-      const tutorIds = [...new Set(lista.map((s: any) => s.tutor_id).filter(Boolean))];
-
-      // 2. Obtener nombres de los tutores en una sola consulta
-      const mapaTutores = new Map<string, string>();
-      if (tutorIds.length > 0) {
-        const { data: perfiles } = await this.supabaseService.supabase
-          .from('perfiles')
-          .select('id, nombre, apellidos')
-          .in('id', tutorIds);
-
-        (perfiles || []).forEach((p: any) => {
-          mapaTutores.set(p.id, `${p.nombre || ''} ${p.apellidos || ''}`.trim());
-        });
-      }
-
-      this.misTutorias = lista.map((s: any) => ({
-        id: s.id,
-        tutor_id: s.tutor_id,
-        tutorNombre: s.tutor_nombre || mapaTutores.get(s.tutor_id) || 'Tutor UniMentor',
-        materia: s.materia || 'Materia no especificada',
-        modalidad: s.modalidad || 'Por definir',
-        precio: Number(s.precio || 0),
-        fecha: s.fecha_solicitud || s.created_at || '',
-        estado: s.estado || 'Pendiente'
-      }));
-
+      this.tutorias = await this.solicitudesService.listarPorAlumno(this.userId);
       this.aplicarFiltros();
     } catch (err: any) {
       console.error('Error al cargar tutorías:', err);
-      this.errorMsg = 'No pudimos cargar tus tutorías. Verifica tu conexión e intenta de nuevo.';
+      this.errorMsg = err?.message || 'No pudimos cargar tus tutorías.';
     } finally {
       this.cargando = false;
       this.cdr.detectChanges();
     }
   }
 
-  cambiarEstadoFiltro(estado: 'Todas' | 'Pendiente' | 'Aceptada' | 'Finalizada'): void {
+  cambiarFiltro(estado: FiltroEstadoAlumno): void {
     this.filtroEstado = estado;
     this.aplicarFiltros();
   }
 
   aplicarFiltros(): void {
-    const term = this.busqueda.trim().toLowerCase();
+    const termino = this.busqueda.trim().toLowerCase();
 
-    this.tutoriasFiltradas = this.misTutorias.filter(t => {
+    this.tutoriasFiltradas = this.tutorias.filter(t => {
       const coincideEstado =
         this.filtroEstado === 'Todas' || t.estado === this.filtroEstado;
       const coincideTexto =
-        term === '' ||
-        t.materia.toLowerCase().includes(term) ||
-        t.tutorNombre.toLowerCase().includes(term) ||
-        t.modalidad.toLowerCase().includes(term);
+        !termino ||
+        t.materia.toLowerCase().includes(termino) ||
+        t.tutorNombre.toLowerCase().includes(termino) ||
+        t.modalidad.toLowerCase().includes(termino);
 
       return coincideEstado && coincideTexto;
     });
   }
 
-  abrirModalAccion(tipo: 'cancelar' | 'finalizar', tutoria: TutoriaItem): void {
-    this.accionModal = { tipo, tutoria };
+  abrirModalAccion(solicitud: SolicitudAlumnoItem, tipo: 'finalizar' | 'cancelar'): void {
+    this.solicitudSeleccionada = solicitud;
+    this.modalTipo = tipo;
+    this.modalVisible = true;
   }
 
-  cerrarModalAccion(): void {
+  cerrarModal(): void {
     if (!this.procesando) {
-      this.accionModal = null;
+      this.modalVisible = false;
+      this.solicitudSeleccionada = null;
     }
   }
 
   async confirmarAccion(): Promise<void> {
-    if (!this.accionModal) return;
-
-    const { tipo, tutoria } = this.accionModal;
+    if (!this.solicitudSeleccionada) return;
     this.procesando = true;
     this.errorMsg = '';
     this.exitoMsg = '';
     this.cdr.detectChanges();
 
     try {
-      if (tipo === 'cancelar') {
-        const { error } = await this.supabaseService.supabase
-          .from('solicitudes')
-          .delete()
-          .eq('id', tutoria.id)
-          .eq('alumno_id', this.userId);
+      const target = this.solicitudSeleccionada;
 
-        if (error) throw error;
-
-        this.misTutorias = this.misTutorias.filter(t => t.id !== tutoria.id);
-        this.exitoMsg = 'La solicitud fue cancelada correctamente.';
+      if (this.modalTipo === 'cancelar') {
+        await this.solicitudesService.cancelarPorAlumno(target.id, this.userId);
+        this.tutorias = this.tutorias.filter(t => t.id !== target.id);
+        this.exitoMsg = `Cancelaste la solicitud de ${target.materia}.`;
       } else {
-        const { error } = await this.supabaseService.supabase
-          .from('solicitudes')
-          .update({ estado: 'Finalizada' })
-          .eq('id', tutoria.id)
-          .eq('alumno_id', this.userId);
-
-        if (error) throw error;
-
-        this.misTutorias = this.misTutorias.map(t =>
-          t.id === tutoria.id ? { ...t, estado: 'Finalizada' } : t
+        await this.solicitudesService.actualizarEstadoAlumno(
+          target.id,
+          this.userId,
+          'Finalizada'
         );
-        this.exitoMsg = '¡Tutoría marcada como finalizada!';
+        this.tutorias = this.tutorias.map(t =>
+          t.id === target.id ? { ...t, estado: 'Finalizada' as EstadoSolicitud } : t
+        );
+        this.exitoMsg = `Marcaste la tutoría de ${target.materia} como finalizada.`;
       }
 
       this.aplicarFiltros();
-      this.accionModal = null;
+      this.modalVisible = false;
+      this.solicitudSeleccionada = null;
     } catch (err: any) {
-      console.error('Error al actualizar tutoría:', err);
-      this.errorMsg = err.message || 'No se pudo completar la acción. Intenta de nuevo.';
+      console.error('Error al actualizar solicitud:', err);
+      this.errorMsg = err?.message || 'No se pudo completar la acción.';
     } finally {
       this.procesando = false;
-      this.cdr.detectChanges();
-    }
-  }
-
-  abrirModalLogout(): void {
-    this.mostrarModalLogout = true;
-  }
-
-  cancelarLogout(): void {
-    if (!this.cerrandoSesion) {
-      this.mostrarModalLogout = false;
-    }
-  }
-
-  async confirmarLogout(): Promise<void> {
-    this.cerrandoSesion = true;
-    try {
-      await this.supabaseService.supabase.auth.signOut();
-      this.router.navigate(['/login']);
-    } finally {
-      this.cerrandoSesion = false;
-      this.mostrarModalLogout = false;
       this.cdr.detectChanges();
     }
   }

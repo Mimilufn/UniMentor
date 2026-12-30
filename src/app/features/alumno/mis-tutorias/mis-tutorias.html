@@ -1,330 +1,155 @@
-<div class="d-flex">
+<app-layout
+  rol="alumno"
+  placeholderBusqueda="Buscar por materia o tutor..."
+  [(busqueda)]="busqueda"
+  (busquedaChange)="aplicarFiltros()">
 
-    <!-- ===================== SIDEBAR ===================== -->
-    <aside id="sidebar" class="sidebar-custom d-flex flex-column justify-content-between p-3">
-        <div>
-            <div class="text-center py-2 px-2">
-                <div class="logo-container bg-white p-2 rounded-4 shadow-sm d-inline-block w-100">
-                    <img src="/img/logo.jpeg" alt="UniMentor Logo" class="img-fluid d-block mx-auto" style="max-height: 95px; width: auto; object-fit: contain;">
-                </div>
+  @if (errorMsg) {
+    <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ errorMsg }}</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-danger rounded-3" (click)="cargarTutorias()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (exitoMsg) {
+    <div class="alerta-exito d-flex align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>{{ exitoMsg }}</span>
+      </div>
+      <button type="button" class="btn-close btn-close-sm" (click)="exitoMsg = ''"></button>
+    </div>
+  }
+
+  <!-- Encabezado -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h2 class="fw-bold text-dark mb-1">Mis Tutorías</h2>
+      <p class="text-secondary mb-0">Consulta el estado de tus solicitudes y tutorías programadas.</p>
+    </div>
+    <a routerLink="/alumno/buscar-tutores" class="btn btn-unimentor-primary px-4 rounded-3 fw-semibold d-flex align-items-center gap-2">
+      <i class="bi bi-plus-circle"></i>
+      <span>Nueva tutoría</span>
+    </a>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    @for (estado of ['Todas', 'Pendiente', 'Aceptada', 'Finalizada']; track estado) {
+      <button
+        type="button"
+        class="btn btn-sm rounded-pill px-3 py-2 fw-medium"
+        [class.btn-tab-activo]="filtroEstado === estado"
+        [class.btn-tab-inactivo]="filtroEstado !== estado"
+        (click)="cambiarFiltro($any(estado))">
+        {{ estado === 'Pendiente' ? 'Pendientes' : estado === 'Aceptada' ? 'Aceptadas' : estado === 'Finalizada' ? 'Finalizadas' : 'Todas' }}
+      </button>
+    }
+  </div>
+
+  @if (cargando) {
+    <div class="row g-4">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="skeleton skeleton-badge mb-3"></div>
+            <div class="skeleton skeleton-title mb-2"></div>
+            <div class="skeleton skeleton-line mb-3"></div>
+            <div class="skeleton skeleton-btn"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="row g-4">
+      @for (t of tutoriasFiltradas; track t.id) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card card-tutoria border-0 shadow-sm rounded-4 h-100 p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span
+                class="badge rounded-pill px-3 py-2 fw-semibold"
+                [ngClass]="{
+                  'bg-warning-subtle text-warning-emphasis': t.estado === 'Pendiente',
+                  'bg-success-subtle text-success': t.estado === 'Aceptada',
+                  'bg-danger-subtle text-danger': t.estado === 'Rechazada',
+                  'bg-primary-subtle text-primary': t.estado === 'Finalizada'
+                }">
+                {{ t.estado }}
+              </span>
+              @if (t.fecha) {
+                <small class="text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ t.fecha | date:'mediumDate' }}
+                </small>
+              }
             </div>
 
-            <hr class="text-white border-opacity-15 my-3">
+            <h5 class="fw-bold text-dark mb-1">{{ t.materia }}</h5>
+            <p class="text-secondary small mb-3">
+              <i class="bi bi-person me-1"></i>Tutor: <strong>{{ t.tutorNombre }}</strong>
+            </p>
 
-            <nav class="nav flex-column gap-2">
-                <a routerLink="/alumno/dashboard" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-house-door-fill fs-5"></i>
-                    <span class="fw-medium">Inicio</span>
-                </a>
-                <a routerLink="/alumno/buscar-tutores" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-search fs-5"></i>
-                    <span class="fw-medium">Buscar tutores</span>
-                </a>
-                <a routerLink="/alumno/mis-tutorias" class="menu-item active d-flex align-items-center gap-3">
-                    <i class="bi bi-calendar-check fs-5"></i>
-                    <span class="fw-medium">Mis tutorías</span>
-                </a>
-                <a routerLink="/alumno/perfil" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-person-circle fs-5"></i>
-                    <span class="fw-medium">Mi perfil</span>
-                </a>
-            </nav>
-        </div>
+            <div class="bg-light rounded-3 p-3 mb-3 flex-grow-1 small">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Modalidad:</span>
+                <span class="fw-medium text-dark">{{ t.modalidad }}</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Precio:</span>
+                <span class="fw-bold text-primary">{{ t.precio | currency:'MXN':'symbol-narrow':'1.0-0' }} / hr</span>
+              </div>
+            </div>
 
-        <div class="pt-3">
-            <hr class="text-white border-opacity-15 mb-3">
-            <button
+            @if (t.estado === 'Pendiente') {
+              <button
                 type="button"
-                (click)="abrirModalLogout()"
-                class="menu-item menu-logout d-flex align-items-center gap-3 w-100 border-0 bg-transparent text-start">
-                <i class="bi bi-box-arrow-right fs-5"></i>
-                <span class="fw-medium">Cerrar sesión</span>
-            </button>
-        </div>
-    </aside>
-
-    <!-- ===================== CONTENIDO PRINCIPAL ===================== -->
-    <div class="flex-grow-1">
-
-        <!-- TOPBAR -->
-        <header class="bg-white border-bottom sticky-top">
-            <div class="container-fluid px-4 py-3">
-                <div class="d-flex justify-content-between align-items-center gap-3">
-
-                    <div class="position-relative" style="width: 380px; max-width: 100%;">
-                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-6" style="z-index: 5;"></i>
-                        <input
-                            type="text"
-                            [(ngModel)]="busqueda"
-                            (input)="aplicarFiltros()"
-                            class="form-control ps-5 campo-busqueda"
-                            placeholder="Buscar en mis tutorías...">
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Notificaciones">
-                            <i class="bi bi-bell fs-5"></i>
-                        </button>
-                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Mensajes">
-                            <i class="bi bi-chat-dots fs-5"></i>
-                        </button>
-
-                        <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
-
-                        <a routerLink="/alumno/perfil" class="d-block" title="Mi perfil">
-                            <img src="/img/avatar.png" width="42" height="42" class="rounded-circle border" alt="Usuario">
-                        </a>
-                    </div>
-
-                </div>
-            </div>
-        </header>
-
-        <!-- MAIN -->
-        <main class="container-fluid p-4">
-
-            <!-- Alertas personalizadas -->
-            @if (errorMsg) {
-                <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        <span>{{ errorMsg }}</span>
-                    </div>
-                    <button type="button" class="btn-close btn-close-sm" (click)="errorMsg = ''"></button>
-                </div>
+                class="btn btn-outline-danger w-100 rounded-3 fw-semibold"
+                (click)="abrirModalAccion(t, 'cancelar')">
+                Cancelar solicitud
+              </button>
+            } @else if (t.estado === 'Aceptada') {
+              <button
+                type="button"
+                class="btn btn-success w-100 rounded-3 fw-semibold"
+                (click)="abrirModalAccion(t, 'finalizar')">
+                Marcar como finalizada
+              </button>
             }
-
-            @if (exitoMsg) {
-                <div class="alerta-exito d-flex align-items-center justify-content-between gap-2 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-check-circle-fill"></i>
-                        <span>{{ exitoMsg }}</span>
-                    </div>
-                    <button type="button" class="btn-close btn-close-sm" (click)="exitoMsg = ''"></button>
-                </div>
-            }
-
-            <!-- Encabezado -->
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-                <div>
-                    <h3 class="fw-bold text-dark mb-1">Mis Tutorías</h3>
-                    <p class="text-muted mb-0">Consulta el estado de tus solicitudes y tutorías programadas.</p>
-                </div>
-                <a routerLink="/alumno/buscar-tutores" class="btn btn-unimentor-primary rounded-3 px-4 py-2 d-flex align-items-center gap-2 shadow-sm">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>Nueva tutoría</span>
-                </a>
-            </div>
-
-            <!-- Pestañas de filtro por estado -->
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                @for (estado of ['Todas', 'Pendiente', 'Aceptada', 'Finalizada']; track estado) {
-                    <button
-                        type="button"
-                        class="btn btn-sm rounded-pill px-3 py-2 fw-medium"
-                        [class.btn-tab-activo]="filtroEstado === estado"
-                        [class.btn-tab-inactivo]="filtroEstado !== estado"
-                        (click)="cambiarEstadoFiltro($any(estado))">
-                        {{ estado === 'Pendiente' ? 'Pendientes' : estado === 'Aceptada' ? 'Aceptadas' : estado === 'Finalizada' ? 'Finalizadas' : 'Todas' }}
-                    </button>
-                }
-            </div>
-
-            <!-- Skeleton de carga -->
-            @if (cargando) {
-                <div class="row g-4">
-                    @for (i of [1, 2, 3]; track i) {
-                        <div class="col-12 col-md-6 col-xl-4">
-                            <div class="card shadow-sm border-0 rounded-4 p-4">
-                                <div class="skeleton skeleton-title mb-3"></div>
-                                <div class="skeleton skeleton-line mb-2"></div>
-                                <div class="skeleton skeleton-line mb-2"></div>
-                                <div class="skeleton skeleton-line short mb-4"></div>
-                                <div class="skeleton skeleton-btn"></div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            } @else {
-                <!-- Lista de tutorías -->
-                <div class="row g-4">
-                    @for (tutoria of tutoriasFiltradas; track tutoria.id) {
-                        <div class="col-12 col-md-6 col-xl-4">
-                            <div class="card card-tutoria shadow-sm border-0 rounded-4 h-100">
-                                <div class="card-body p-4 d-flex flex-column justify-content-between">
-                                    <div>
-                                        <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                                            <h5 class="fw-bold text-dark mb-0">{{ tutoria.tutorNombre }}</h5>
-                                            <span
-                                                class="badge rounded-pill px-3 py-1 fw-semibold text-nowrap"
-                                                [ngClass]="{
-                                                    'bg-warning-subtle text-warning-emphasis': tutoria.estado === 'Pendiente',
-                                                    'bg-success-subtle text-success': tutoria.estado === 'Aceptada',
-                                                    'bg-primary-subtle text-primary': tutoria.estado === 'Finalizada',
-                                                    'bg-danger-subtle text-danger': tutoria.estado === 'Rechazada'
-                                                }">
-                                                {{ tutoria.estado }}
-                                            </span>
-                                        </div>
-
-                                        <hr class="my-3 text-muted opacity-25">
-
-                                        <p class="mb-2 d-flex align-items-center gap-2 text-secondary">
-                                            <i class="bi bi-book text-primary"></i>
-                                            <span><strong>Materia:</strong> {{ tutoria.materia }}</span>
-                                        </p>
-                                        <p class="mb-2 d-flex align-items-center gap-2 text-secondary">
-                                            <i class="bi bi-laptop text-primary"></i>
-                                            <span><strong>Modalidad:</strong> {{ tutoria.modalidad }}</span>
-                                        </p>
-                                        <p class="mb-2 d-flex align-items-center gap-2 text-secondary">
-                                            <i class="bi bi-cash-coin text-success"></i>
-                                            <span><strong>Precio:</strong> {{ tutoria.precio | currency:'MXN':'symbol-narrow':'1.0-0' }}</span>
-                                        </p>
-                                        @if (tutoria.fecha) {
-                                            <p class="mb-3 d-flex align-items-center gap-2 text-secondary">
-                                                <i class="bi bi-calendar3 text-primary"></i>
-                                                <span><strong>Fecha:</strong> {{ tutoria.fecha | date:'mediumDate' }}</span>
-                                            </p>
-                                        }
-                                    </div>
-
-                                    <div class="mt-2">
-                                        @if (tutoria.estado === 'Pendiente') {
-                                            <button
-                                                type="button"
-                                                class="btn btn-outline-danger w-100 rounded-3 fw-medium"
-                                                (click)="abrirModalAccion('cancelar', tutoria)">
-                                                <i class="bi bi-x-circle me-1"></i> Cancelar solicitud
-                                            </button>
-                                        }
-
-                                        @if (tutoria.estado === 'Aceptada') {
-                                            <button
-                                                type="button"
-                                                class="btn btn-success w-100 rounded-3 fw-medium"
-                                                (click)="abrirModalAccion('finalizar', tutoria)">
-                                                <i class="bi bi-check-circle me-1"></i> Finalizar tutoría
-                                            </button>
-                                        }
-
-                                        @if (tutoria.estado === 'Finalizada') {
-                                            <div class="badge bg-primary-subtle text-primary py-2 px-3 fs-6 w-100 rounded-3 fw-semibold">
-                                                <i class="bi bi-patch-check-fill me-1"></i> Tutoría completada
-                                            </div>
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    } @empty {
-                        <div class="col-12">
-                            <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-3">
-                                <i class="bi bi-calendar-x text-muted mb-3" style="font-size: 2.5rem;"></i>
-                                <h5 class="fw-bold text-dark mb-1">No hay tutorías para mostrar</h5>
-                                <p class="text-secondary mb-3">
-                                    @if (busqueda || filtroEstado !== 'Todas') {
-                                        Prueba cambiando el filtro de estado o el texto de búsqueda.
-                                    } @else {
-                                        Aún no has solicitado ninguna tutoría.
-                                    }
-                                </p>
-                                <a routerLink="/alumno/buscar-tutores" class="btn btn-unimentor-primary mx-auto px-4">
-                                    Buscar un tutor
-                                </a>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
-
-        </main>
-
-    </div>
-
-</div>
-
-<!-- Modal personalizado para Cancelar / Finalizar tutoría -->
-@if (accionModal) {
-    <div class="modal-backdrop-unimentor" (click)="cerrarModalAccion()">
-        <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
-            <div
-                class="icono-modal mx-auto mb-3"
-                [class.icono-danger]="accionModal.tipo === 'cancelar'"
-                [class.icono-success]="accionModal.tipo === 'finalizar'">
-                <i class="bi" [class.bi-trash]="accionModal.tipo === 'cancelar'" [class.bi-check-lg]="accionModal.tipo === 'finalizar'"></i>
-            </div>
-
-            <h4 class="fw-bold mb-2">
-                {{ accionModal.tipo === 'cancelar' ? '¿Cancelar solicitud?' : '¿Finalizar tutoría?' }}
-            </h4>
-            <p class="text-secondary mb-4">
-                @if (accionModal.tipo === 'cancelar') {
-                    Se eliminará tu solicitud de <strong>{{ accionModal.tutoria.materia }}</strong> con {{ accionModal.tutoria.tutorNombre }}.
-                } @else {
-                    Se marcará como completada tu tutoría de <strong>{{ accionModal.tutoria.materia }}</strong>.
-                }
-            </p>
-
-            <div class="d-flex gap-2">
-                <button
-                    type="button"
-                    class="btn btn-light flex-fill rounded-3 fw-semibold"
-                    [disabled]="procesando"
-                    (click)="cerrarModalAccion()">
-                    Volver
-                </button>
-                <button
-                    type="button"
-                    class="btn flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
-                    [class.btn-danger]="accionModal.tipo === 'cancelar'"
-                    [class.btn-success]="accionModal.tipo === 'finalizar'"
-                    [disabled]="procesando"
-                    (click)="confirmarAccion()">
-                    @if (procesando) {
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                        <span>Procesando...</span>
-                    } @else {
-                        <span>{{ accionModal.tipo === 'cancelar' ? 'Sí, cancelar' : 'Sí, finalizar' }}</span>
-                    }
-                </button>
-            </div>
+          </div>
         </div>
-    </div>
-}
-
-<!-- Modal personalizado para Cerrar sesión -->
-@if (mostrarModalLogout) {
-    <div class="modal-backdrop-unimentor" (click)="cancelarLogout()">
-        <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
-            <div class="icono-modal icono-danger mx-auto mb-3">
-                <i class="bi bi-box-arrow-right"></i>
+      } @empty {
+        <div class="col-12">
+          <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+            <h5 class="fw-bold text-dark">No hay tutorías para mostrar</h5>
+            <p class="text-secondary mb-3">Prueba cambiando el filtro de estado o el texto de búsqueda.</p>
+            <div>
+              <a routerLink="/alumno/buscar-tutores" class="btn btn-unimentor-primary px-4 rounded-3 fw-semibold">
+                Buscar un tutor
+              </a>
             </div>
-            <h4 class="fw-bold mb-2">¿Cerrar sesión?</h4>
-            <p class="text-secondary mb-4">
-                Tendrás que volver a ingresar tu correo y contraseña para acceder a tus tutorías.
-            </p>
-            <div class="d-flex gap-2">
-                <button
-                    type="button"
-                    class="btn btn-light flex-fill rounded-3 fw-semibold"
-                    [disabled]="cerrandoSesion"
-                    (click)="cancelarLogout()">
-                    Cancelar
-                </button>
-                <button
-                    type="button"
-                    class="btn btn-danger flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
-                    [disabled]="cerrandoSesion"
-                    (click)="confirmarLogout()">
-                    @if (cerrandoSesion) {
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                        <span>Saliendo...</span>
-                    } @else {
-                        <span>Sí, salir</span>
-                    }
-                </button>
-            </div>
+          </div>
         </div>
+      }
     </div>
-}
+  }
+
+</app-layout>
+
+<app-modal-confirmacion
+  [visible]="modalVisible"
+  [titulo]="modalTipo === 'cancelar' ? '¿Cancelar solicitud?' : '¿Finalizar tutoría?'"
+  [mensaje]="modalTipo === 'cancelar'
+    ? 'Se eliminará tu solicitud para ' + (solicitudSeleccionada?.materia || '') + '.'
+    : 'Al finalizar confirmas que ya recibiste tu asesoría de ' + (solicitudSeleccionada?.materia || '') + '.'"
+  [textoConfirmar]="modalTipo === 'cancelar' ? 'Sí, cancelar' : 'Sí, finalizar'"
+  [tipo]="modalTipo === 'cancelar' ? 'danger' : 'success'"
+  [icono]="modalTipo === 'cancelar' ? 'bi-trash3' : 'bi-check-circle'"
+  [cargando]="procesando"
+  (confirmar)="confirmarAccion()"
+  (cancelar)="cerrarModal()">
+</app-modal-confirmacion>

@@ -1,50 +1,61 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { SupabaseService } from '../../../services/supabase';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
+import { PerfilService } from '../../../services/perfil.service';
+import { Perfil } from '../../../models';
+import { AppLayout } from '../../../shared/app-layout/app-layout';
 
 @Component({
   selector: 'app-perfil-alumno',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AppLayout],
   templateUrl: './perfil-alumno.html',
   styleUrl: './perfil-alumno.css'
 })
 export class PerfilAlumno implements OnInit {
-  private supabaseService = inject(SupabaseService);
-  private router = inject(Router);
+  private authService = inject(AuthService);
+  private perfilService = inject(PerfilService);
   private cdr = inject(ChangeDetectorRef);
 
-  usuario: any = null;
+  usuario: Perfil | null = null;
   editando = false;
-  busqueda = '';
 
-  // Campos del formulario
   nombre = '';
   apellidos = '';
   correo = '';
+  telefono = '';
   universidad = '';
   carrera = '';
   semestre: number | string = '';
 
-  // Estados de UI / UX
+  private original = {
+    nombre: '',
+    apellidos: '',
+    telefono: '',
+    universidad: '',
+    carrera: '',
+    semestre: ''
+  };
+
   cargando = true;
   guardando = false;
   errorMsg = '';
   exitoMsg = '';
-  mostrarModalLogout = false;
-  cerrandoSesion = false;
 
   get formularioValido(): boolean {
     return !!this.nombre.trim() && !!this.apellidos.trim();
   }
 
   get hayCambios(): boolean {
-    if (!this.usuario) return false;
     return (
-      this.nombre.trim() !== (this.usuario.nombre || '') ||
-      this.apellidos.trim() !== (this.usuario.apellidos || '')
+      this.nombre.trim() !== this.original.nombre ||
+      this.apellidos.trim() !== this.original.apellidos ||
+      this.telefono.trim() !== this.original.telefono ||
+      this.universidad.trim() !== this.original.universidad ||
+      this.carrera.trim() !== this.original.carrera ||
+      String(this.semestre).trim() !== this.original.semestre
     );
   }
 
@@ -58,42 +69,39 @@ export class PerfilAlumno implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      const { data: { session } } =
-        await this.supabaseService.supabase.auth.getSession();
+      const userId = await this.authService.getUsuarioActualId();
+      if (!userId) return;
 
-      if (!session?.user) {
-        this.router.navigate(['/login']);
-        return;
-      }
-
-      const { data: perfil, error } = await this.supabaseService.supabase
-        .from('perfiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-
-      if (error || !perfil) {
-        throw new Error('No se pudo cargar la información de tu perfil.');
-      }
-
+      const perfil = await this.perfilService.obtenerPorId(userId);
       this.usuario = perfil;
-      this.sincronizarCampos();
+
+      this.nombre = perfil.nombre || '';
+      this.apellidos = perfil.apellidos || '';
+      this.correo = perfil.correo || '';
+      this.telefono = perfil.telefono || '';
+      this.universidad = perfil.universidad || '';
+      this.carrera = perfil.carrera || '';
+      this.semestre = perfil.semestre ?? '';
+
+      this.guardarCopiaOriginal();
     } catch (err: any) {
-      console.error('Error al cargar perfil:', err);
-      this.errorMsg = err.message || 'Ocurrió un error al cargar tu perfil.';
+      console.error('Error al cargar perfil del alumno:', err);
+      this.errorMsg = err?.message || 'No se pudo cargar tu perfil.';
     } finally {
       this.cargando = false;
       this.cdr.detectChanges();
     }
   }
 
-  private sincronizarCampos(): void {
-    this.nombre = this.usuario?.nombre || '';
-    this.apellidos = this.usuario?.apellidos || '';
-    this.correo = this.usuario?.correo || '';
-    this.universidad = this.usuario?.universidad || '';
-    this.carrera = this.usuario?.carrera || '';
-    this.semestre = this.usuario?.semestre ?? '';
+  private guardarCopiaOriginal(): void {
+    this.original = {
+      nombre: this.nombre.trim(),
+      apellidos: this.apellidos.trim(),
+      telefono: this.telefono.trim(),
+      universidad: this.universidad.trim(),
+      carrera: this.carrera.trim(),
+      semestre: String(this.semestre).trim()
+    };
   }
 
   activarEdicion(): void {
@@ -103,17 +111,23 @@ export class PerfilAlumno implements OnInit {
   }
 
   cancelarEdicion(): void {
-    this.sincronizarCampos();
+    this.nombre = this.original.nombre;
+    this.apellidos = this.original.apellidos;
+    this.telefono = this.original.telefono;
+    this.universidad = this.original.universidad;
+    this.carrera = this.original.carrera;
+    this.semestre = this.original.semestre;
     this.errorMsg = '';
     this.editando = false;
   }
 
   async guardarCambios(): Promise<void> {
+    if (!this.usuario) return;
     this.errorMsg = '';
     this.exitoMsg = '';
 
     if (!this.formularioValido) {
-      this.errorMsg = 'El nombre y los apellidos no pueden estar vacíos.';
+      this.errorMsg = 'El nombre y los apellidos son obligatorios.';
       return;
     }
 
@@ -126,63 +140,23 @@ export class PerfilAlumno implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      const nombreLimpio = this.nombre.trim();
-      const apellidosLimpio = this.apellidos.trim();
+      this.usuario = await this.perfilService.actualizarAlumno(this.usuario.id, {
+        nombre: this.nombre,
+        apellidos: this.apellidos,
+        telefono: this.telefono,
+        universidad: this.universidad,
+        carrera: this.carrera,
+        semestre: this.semestre !== '' ? Number(this.semestre) : null
+      });
 
-      const { error } = await this.supabaseService.supabase
-        .from('perfiles')
-        .update({
-          nombre: nombreLimpio,
-          apellidos: apellidosLimpio
-        })
-        .eq('id', this.usuario.id);
-
-      if (error) throw error;
-
-      this.usuario = {
-        ...this.usuario,
-        nombre: nombreLimpio,
-        apellidos: apellidosLimpio
-      };
-
+      this.guardarCopiaOriginal();
       this.editando = false;
-      this.exitoMsg = 'Tu información fue actualizada correctamente.';
+      this.exitoMsg = 'Tu perfil fue actualizado correctamente.';
     } catch (err: any) {
-      console.error('Error al actualizar perfil:', err);
-      this.errorMsg = err.message || 'No se pudieron guardar los cambios. Intenta de nuevo.';
+      console.error('Error al actualizar perfil alumno:', err);
+      this.errorMsg = err?.message || 'No se pudieron guardar los cambios.';
     } finally {
       this.guardando = false;
-      this.cdr.detectChanges();
-    }
-  }
-
-  buscarDesdeTopbar(): void {
-    const termino = this.busqueda.trim();
-    if (termino) {
-      this.router.navigate(['/alumno/buscar-tutores'], { queryParams: { q: termino } });
-    } else {
-      this.router.navigate(['/alumno/buscar-tutores']);
-    }
-  }
-
-  abrirModalLogout(): void {
-    this.mostrarModalLogout = true;
-  }
-
-  cancelarLogout(): void {
-    if (!this.cerrandoSesion) {
-      this.mostrarModalLogout = false;
-    }
-  }
-
-  async confirmarLogout(): Promise<void> {
-    this.cerrandoSesion = true;
-    try {
-      await this.supabaseService.supabase.auth.signOut();
-      this.router.navigate(['/login']);
-    } finally {
-      this.cerrandoSesion = false;
-      this.mostrarModalLogout = false;
       this.cdr.detectChanges();
     }
   }

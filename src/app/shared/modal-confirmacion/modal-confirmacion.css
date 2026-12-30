@@ -1,0 +1,46 @@
+.modal-backdrop-unimentor {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.modal-card-unimentor {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 28px 24px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+}
+
+.icono-modal {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icono-danger { background-color: #fee2e2; color: #ef4444; }
+.icono-success { background-color: #dcfce7; color: #16a34a; }
+.icono-primary { background-color: #dbeafe; color: #2563eb; }
+.icono-warning { background-color: #fef3c7; color: #d97706; }
+
+.btn-unimentor-primary {
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+}
+
+.btn-unimentor-primary:hover:not(:disabled) {
+  background-color: #1e3a8a;
+  color: #ffffff;
+}

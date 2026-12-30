@@ -1,60 +1,50 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SupabaseService } from '../../../services/supabase';
-
-interface TutorItem {
-  id: string;
-  nombre: string;
-  apellidos: string;
-  correo: string;
-  universidad?: string;
-  carrera?: string;
-  materia: string;
-  modalidad: string;
-  precio: number;
-}
+import { ActivatedRoute, Router } from '@angular/router';
+import { TutoresService } from '../../../services/tutores.service';
+import { FiltrosTutor, TutorListado } from '../../../models';
+import { AppLayout } from '../../../shared/app-layout/app-layout';
 
 @Component({
   selector: 'app-buscar-tutores',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, AppLayout],
   templateUrl: './buscar-tutores.html',
   styleUrl: './buscar-tutores.css'
 })
 export class BuscarTutores implements OnInit {
-  private supabaseService = inject(SupabaseService);
+  private tutoresService = inject(TutoresService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
 
-  tutores: TutorItem[] = [];
-  tutoresFiltrados: TutorItem[] = [];
+  tutores: TutorListado[] = [];
+  tutoresFiltrados: TutorListado[] = [];
 
-  filtroMateria = '';
-  filtroModalidad = '';
-  filtroPrecio: number | string = '';
+  // Listas dinámicas para los select de filtros
+  universidades: string[] = [];
+  carreras: string[] = [];
+  semestres: number[] = [];
 
-  // Estados de UI / UX
+  filtros: FiltrosTutor = {
+    busqueda: '',
+    universidad: '',
+    carrera: '',
+    semestre: '',
+    modalidad: '',
+    precioMin: '',
+    precioMax: '',
+    ordenarPor: 'recientes'
+  };
+
   cargando = true;
   errorMsg = '';
-  mostrarModalLogout = false;
-  cerrandoSesion = false;
-
-  get hayFiltrosActivos(): boolean {
-    return (
-      !!this.filtroMateria.trim() ||
-      !!this.filtroModalidad.trim() ||
-      (this.filtroPrecio !== '' && this.filtroPrecio !== null)
-    );
-  }
 
   async ngOnInit(): Promise<void> {
-    // Leer término de búsqueda si viene desde el topbar (?q=...)
     const q = this.route.snapshot.queryParamMap.get('q');
     if (q) {
-      this.filtroMateria = q;
+      this.filtros.busqueda = q;
     }
 
     await this.cargarTutores();
@@ -66,128 +56,104 @@ export class BuscarTutores implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      // 1. Obtener perfiles de tipo tutor
-      const { data: perfiles, error: perfilesError } =
-        await this.supabaseService.supabase
-          .from('perfiles')
-          .select('id, nombre, apellidos, correo, universidad, carrera')
-          .eq('tipo', 'tutor');
+      this.tutores = await this.tutoresService.listarTutores();
 
-      if (perfilesError) throw perfilesError;
+      // Poblar opciones de filtros desde los datos reales
+      this.universidades = [
+        ...new Set(this.tutores.map(t => t.universidad).filter(Boolean))
+      ].sort();
+      this.carreras = [
+        ...new Set(this.tutores.map(t => t.carrera).filter(Boolean))
+      ].sort();
+      this.semestres = [
+        ...new Set(
+          this.tutores
+            .map(t => t.semestre)
+            .filter((s): s is number => s !== null && s !== undefined)
+        )
+      ].sort((a, b) => a - b);
 
-      // 2. Obtener info general de tutores
-      const { data: infos } = await this.supabaseService.supabase
-        .from('tutores_info')
-        .select('id, modalidad, precio_hora, aprobado');
-
-      // 3. Obtener materias activas de tutores
-      const { data: materias } = await this.supabaseService.supabase
-        .from('materias_tutor')
-        .select('tutor_id, nombre, precio_hora, modalidad, activa')
-        .eq('activa', true);
-
-      const mapaInfo = new Map((infos || []).map((i: any) => [i.id, i]));
-      const mapaMaterias = new Map<string, any>();
-
-      (materias || []).forEach((m: any) => {
-        if (!mapaMaterias.has(m.tutor_id)) {
-          mapaMaterias.set(m.tutor_id, m);
-        }
-      });
-
-      this.tutores = (perfiles || [])
-        .map((p: any) => {
-          const info = mapaInfo.get(p.id);
-          const mat = mapaMaterias.get(p.id);
-
-          return {
-            id: p.id,
-            nombre: p.nombre || '',
-            apellidos: p.apellidos || '',
-            correo: p.correo || '',
-            universidad: p.universidad || '',
-            carrera: p.carrera || '',
-            materia: mat?.nombre || 'General',
-            modalidad: mat?.modalidad || info?.modalidad || 'En línea',
-            precio: Number(mat?.precio_hora ?? info?.precio_hora ?? 0)
-          };
-        });
-
-      this.filtrar();
+      this.aplicarFiltros();
     } catch (err: any) {
       console.error('Error al cargar tutores:', err);
-      this.errorMsg = 'No pudimos cargar los tutores disponibles. Verifica tu conexión.';
+      this.errorMsg =
+        err?.message || 'No pudimos cargar la lista de tutores. Intenta de nuevo.';
     } finally {
       this.cargando = false;
       this.cdr.detectChanges();
     }
   }
 
-  filtrar(): void {
-    const materiaInput = this.filtroMateria.trim().toLowerCase();
-    const modalidadInput = this.filtroModalidad.trim();
-    const precioInput = this.filtroPrecio;
+  aplicarFiltros(): void {
+    const termino = this.filtros.busqueda.trim().toLowerCase();
+    const min = this.filtros.precioMin !== '' ? Number(this.filtros.precioMin) : null;
+    const max = this.filtros.precioMax !== '' ? Number(this.filtros.precioMax) : null;
 
-    this.tutoresFiltrados = this.tutores.filter(tutor => {
-      const materiaTutor = (tutor.materia || '').toLowerCase();
-      const nombreCompleto = `${tutor.nombre} ${tutor.apellidos}`.toLowerCase();
-      const cumpleMateria =
-        materiaInput === '' ||
-        materiaTutor.includes(materiaInput) ||
-        nombreCompleto.includes(materiaInput);
+    let resultado = this.tutores.filter(tutor => {
+      const coincideTexto =
+        !termino ||
+        `${tutor.nombre} ${tutor.apellidos}`.toLowerCase().includes(termino) ||
+        tutor.materia.toLowerCase().includes(termino) ||
+        tutor.materias.some(m => m.toLowerCase().includes(termino)) ||
+        tutor.carrera.toLowerCase().includes(termino) ||
+        tutor.universidad.toLowerCase().includes(termino);
 
-      const modalidadTutor = (tutor.modalidad || '').trim();
-      let cumpleModalidad = false;
-      if (modalidadInput === '') {
-        cumpleModalidad = true;
-      } else if (modalidadTutor === 'Ambas') {
-        cumpleModalidad = true;
-      } else {
-        cumpleModalidad = modalidadTutor.toLowerCase() === modalidadInput.toLowerCase();
-      }
+      const coincideUniversidad =
+        !this.filtros.universidad || tutor.universidad === this.filtros.universidad;
 
-      const precioTutor = Number(tutor.precio) || 0;
-      const cumplePrecio =
-        precioInput === '' ||
-        precioInput === null ||
-        precioTutor <= Number(precioInput);
+      const coincideCarrera =
+        !this.filtros.carrera || tutor.carrera === this.filtros.carrera;
 
-      return cumpleMateria && cumpleModalidad && cumplePrecio;
+      const coincideSemestre =
+        !this.filtros.semestre || String(tutor.semestre) === this.filtros.semestre;
+
+      const coincideModalidad =
+        !this.filtros.modalidad ||
+        tutor.modalidad === this.filtros.modalidad ||
+        tutor.modalidad === 'Ambas';
+
+      const coincideMin = min === null || tutor.precio >= min;
+      const coincideMax = max === null || tutor.precio <= max;
+
+      return (
+        coincideTexto &&
+        coincideUniversidad &&
+        coincideCarrera &&
+        coincideSemestre &&
+        coincideModalidad &&
+        coincideMin &&
+        coincideMax
+      );
     });
+
+    if (this.filtros.ordenarPor === 'precio_asc') {
+      resultado = [...resultado].sort((a, b) => a.precio - b.precio);
+    } else if (this.filtros.ordenarPor === 'precio_desc') {
+      resultado = [...resultado].sort((a, b) => b.precio - a.precio);
+    } else if (this.filtros.ordenarPor === 'nombre') {
+      resultado = [...resultado].sort((a, b) =>
+        `${a.nombre} ${a.apellidos}`.localeCompare(`${b.nombre} ${b.apellidos}`)
+      );
+    }
+
+    this.tutoresFiltrados = resultado;
   }
 
   limpiarFiltros(): void {
-    this.filtroMateria = '';
-    this.filtroModalidad = '';
-    this.filtroPrecio = '';
-    this.filtrar();
+    this.filtros = {
+      busqueda: '',
+      universidad: '',
+      carrera: '',
+      semestre: '',
+      modalidad: '',
+      precioMin: '',
+      precioMax: '',
+      ordenarPor: 'recientes'
+    };
+    this.aplicarFiltros();
   }
 
-  verPerfil(tutor: TutorItem): void {
-    this.router.navigate(['/tutor/perfil'], {
-      queryParams: { id: tutor.id }
-    });
-  }
-
-  abrirModalLogout(): void {
-    this.mostrarModalLogout = true;
-  }
-
-  cancelarLogout(): void {
-    if (!this.cerrandoSesion) {
-      this.mostrarModalLogout = false;
-    }
-  }
-
-  async confirmarLogout(): Promise<void> {
-    this.cerrandoSesion = true;
-    try {
-      await this.supabaseService.supabase.auth.signOut();
-      this.router.navigate(['/login']);
-    } finally {
-      this.cerrandoSesion = false;
-      this.mostrarModalLogout = false;
-      this.cdr.detectChanges();
-    }
+  verPerfil(tutorId: string): void {
+    this.router.navigate(['/tutor/perfil'], { queryParams: { id: tutorId } });
   }
 }

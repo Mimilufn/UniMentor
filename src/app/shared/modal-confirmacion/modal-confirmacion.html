@@ -1,0 +1,46 @@
+@if (visible) {
+  <div class="modal-backdrop-unimentor" (click)="onCancelar()">
+    <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
+      <div class="icono-modal mx-auto mb-3" [ngClass]="'icono-' + tipo">
+        <i class="bi" [ngClass]="icono"></i>
+      </div>
+
+      <h4 class="fw-bold text-dark mb-2">{{ titulo }}</h4>
+
+      @if (mensaje) {
+        <p class="text-secondary mb-4">{{ mensaje }}</p>
+      }
+
+      <div class="d-flex gap-2">
+        @if (mostrarCancelar) {
+          <button
+            type="button"
+            class="btn btn-light flex-fill rounded-3 fw-semibold"
+            [disabled]="cargando"
+            (click)="onCancelar()">
+            {{ textoCancelar }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
+          [ngClass]="{
+            'btn-danger': tipo === 'danger',
+            'btn-success': tipo === 'success',
+            'btn-unimentor-primary': tipo === 'primary',
+            'btn-warning text-dark': tipo === 'warning'
+          }"
+          [disabled]="cargando"
+          (click)="onConfirmar()">
+          @if (cargando) {
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span>Procesando...</span>
+          } @else {
+            <span>{{ textoConfirmar }}</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

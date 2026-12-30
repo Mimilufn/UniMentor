@@ -1,31 +1,35 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { SupabaseService } from '../../../services/supabase';
+import { AuthService } from '../../../services/auth.service';
+import { SolicitudesService } from '../../../services/solicitudes.service';
+import { Perfil, SolicitudAlumnoItem } from '../../../models';
+import { AppLayout } from '../../../shared/app-layout/app-layout';
 
 @Component({
   selector: 'app-dashboard-alumno',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, RouterLink, AppLayout],
   templateUrl: './dashboard-alumno.html',
   styleUrl: './dashboard-alumno.css'
 })
 export class DashboardAlumno implements OnInit {
-  private supabaseService = inject(SupabaseService);
+  private authService = inject(AuthService);
+  private solicitudesService = inject(SolicitudesService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
-  usuario: any = null;
-  pendientes = 0;
-  gasto = 0;
+  perfil: Perfil | null = null;
+  tutoriasRecientes: SolicitudAlumnoItem[] = [];
   busqueda = '';
 
-  // Estados de UI / UX
+  pendientes = 0;
+  aceptadas = 0;
+  finalizadas = 0;
+  gastoTotal = 0;
+
   cargando = true;
   errorMsg = '';
-  mostrarModalLogout = false;
-  cerrandoSesion = false;
 
   async ngOnInit(): Promise<void> {
     await this.cargarDashboard();
@@ -37,87 +41,31 @@ export class DashboardAlumno implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      // 1. Verificar sesión activa en Supabase
-      const { data: { session } } =
-        await this.supabaseService.supabase.auth.getSession();
+      this.perfil = await this.authService.getPerfilActual();
+      if (!this.perfil) return;
 
-      if (!session?.user) {
-        this.router.navigate(['/login']);
-        return;
-      }
+      const solicitudes = await this.solicitudesService.listarPorAlumno(this.perfil.id);
 
-      const user = session.user;
+      this.pendientes = solicitudes.filter(s => s.estado === 'Pendiente').length;
+      this.aceptadas = solicitudes.filter(s => s.estado === 'Aceptada').length;
+      this.finalizadas = solicitudes.filter(s => s.estado === 'Finalizada').length;
+      this.gastoTotal = solicitudes
+        .filter(s => s.estado === 'Aceptada' || s.estado === 'Finalizada')
+        .reduce((acc, s) => acc + s.precio, 0);
 
-      // 2. Obtener los datos del perfil
-      const { data: perfil, error: perfilError } =
-        await this.supabaseService.supabase
-          .from('perfiles')
-          .select('*')
-          .eq('id', user.id)
-          .single();
-
-      if (perfilError || !perfil) {
-        this.router.navigate(['/login']);
-        return;
-      }
-
-      this.usuario = perfil;
-
-      // 3. Obtener las solicitudes del alumno
-      const { data: solicitudes, error: solError } =
-        await this.supabaseService.supabase
-          .from('solicitudes')
-          .select('estado, precio')
-          .eq('alumno_id', user.id);
-
-      if (solError) {
-        console.warn('Error o tabla solicitudes no disponible:', solError.message);
-      } else if (solicitudes) {
-        this.pendientes = solicitudes.filter((s: any) => s.estado === 'Pendiente').length;
-        this.gasto = solicitudes.reduce((total: number, s: any) => {
-          if (s.estado === 'Aceptada' || s.estado === 'Finalizada') {
-            return total + Number(s.precio || 0);
-          }
-          return total;
-        }, 0);
-      }
+      this.tutoriasRecientes = solicitudes.slice(0, 4);
     } catch (err: any) {
-      console.error('Error al cargar el dashboard del alumno:', err);
-      this.errorMsg = 'No pudimos cargar tu información. Verifica tu conexión e intenta de nuevo.';
+      console.error('Error al cargar dashboard alumno:', err);
+      this.errorMsg = err?.message || 'No pudimos cargar tu resumen.';
     } finally {
       this.cargando = false;
       this.cdr.detectChanges();
     }
   }
 
-  buscarDesdeTopbar(): void {
-    const termino = this.busqueda.trim();
-    if (termino) {
-      this.router.navigate(['/alumno/buscar-tutores'], { queryParams: { q: termino } });
-    } else {
-      this.router.navigate(['/alumno/buscar-tutores']);
-    }
-  }
-
-  abrirModalLogout(): void {
-    this.mostrarModalLogout = true;
-  }
-
-  cancelarLogout(): void {
-    if (!this.cerrandoSesion) {
-      this.mostrarModalLogout = false;
-    }
-  }
-
-  async confirmarLogout(): Promise<void> {
-    this.cerrandoSesion = true;
-    try {
-      await this.supabaseService.supabase.auth.signOut();
-      this.router.navigate(['/login']);
-    } finally {
-      this.cerrandoSesion = false;
-      this.mostrarModalLogout = false;
-      this.cdr.detectChanges();
-    }
+  buscarTutores(termino: string): void {
+    this.router.navigate(['/alumno/buscar-tutores'], {
+      queryParams: termino ? { q: termino } : {}
+    });
   }
 }

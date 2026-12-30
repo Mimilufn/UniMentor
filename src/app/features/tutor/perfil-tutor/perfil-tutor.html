@@ -1,287 +1,203 @@
-<div class="d-flex">
+<app-layout
+  rol="alumno"
+  placeholderBusqueda="Buscar materias, tutores..."
+  [(busqueda)]="busqueda"
+  (buscar)="buscarDesdeTopbar($event)">
 
-    <!-- ===================== SIDEBAR ===================== -->
-    <aside id="sidebar" class="sidebar-custom d-flex flex-column justify-content-between p-3">
-        <div>
-            <div class="text-center py-2 px-2">
-                <div class="logo-container bg-white p-2 rounded-4 shadow-sm d-inline-block w-100">
-                    <img src="/img/logo.jpeg" alt="UniMentor Logo" class="img-fluid d-block mx-auto" style="max-height: 95px; width: auto; object-fit: contain;">
-                </div>
-            </div>
+  <div class="mb-3">
+    <a routerLink="/alumno/buscar-tutores" class="btn btn-light text-secondary rounded-3 d-inline-flex align-items-center gap-2 border">
+      <i class="bi bi-arrow-left"></i>
+      <span>Volver a la búsqueda</span>
+    </a>
+  </div>
 
-            <hr class="text-white border-opacity-15 my-3">
+  @if (errorMsg) {
+    <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-4">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ errorMsg }}</span>
+      </div>
+      <button type="button" class="btn-close btn-close-sm" (click)="errorMsg = ''"></button>
+    </div>
+  }
 
-            <nav class="nav flex-column gap-2">
-                <a routerLink="/alumno/dashboard" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-house-door-fill fs-5"></i>
-                    <span class="fw-medium">Inicio</span>
-                </a>
-                <a routerLink="/alumno/buscar-tutores" class="menu-item active d-flex align-items-center gap-3">
-                    <i class="bi bi-search fs-5"></i>
-                    <span class="fw-medium">Buscar tutores</span>
-                </a>
-                <a routerLink="/alumno/mis-tutorias" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-calendar-check fs-5"></i>
-                    <span class="fw-medium">Mis tutorías</span>
-                </a>
-                <a routerLink="/alumno/perfil" class="menu-item d-flex align-items-center gap-3">
-                    <i class="bi bi-person-circle fs-5"></i>
-                    <span class="fw-medium">Mi perfil</span>
-                </a>
-            </nav>
+  <!-- HERO DEL PERFIL -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="banner-perfil position-relative" style="height: 110px;"></div>
+
+    <div class="card-body px-4 pb-4 pt-0">
+      <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3" style="margin-top: -45px;">
+        <img
+          src="/img/avatar.png"
+          class="rounded-circle border border-4 border-white shadow-sm bg-white"
+          width="110"
+          height="110"
+          style="object-fit: cover; z-index: 2;"
+          alt="Tutor">
+
+        <div class="flex-grow-1 text-center text-md-start pt-md-4 mb-1 w-100">
+          @if (cargando) {
+            <div class="skeleton skeleton-title mb-2 mx-auto mx-md-0"></div>
+            <div class="skeleton skeleton-badge mx-auto mx-md-0"></div>
+          } @else {
+            <h3 class="fw-bold text-dark mb-1">{{ tutor?.nombre }} {{ tutor?.apellidos }}</h3>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-7 fw-semibold">
+              Tutor UniMentor
+            </span>
+          }
         </div>
+      </div>
+    </div>
+  </div>
 
-        <div class="pt-3">
-            <hr class="text-white border-opacity-15 mb-3">
-            <button
-                type="button"
-                (click)="abrirModalLogout()"
-                class="menu-item menu-logout d-flex align-items-center gap-3 w-100 border-0 bg-transparent text-start">
-                <i class="bi bi-box-arrow-right fs-5"></i>
-                <span class="fw-medium">Cerrar sesión</span>
-            </button>
-        </div>
-    </aside>
+  <!-- DETALLES Y RESERVA -->
+  <div class="row g-4">
 
-    <!-- ===================== CONTENIDO PRINCIPAL ===================== -->
-    <div class="flex-grow-1">
+    <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+      <!-- Información Académica -->
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h5 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+          <i class="bi bi-mortarboard-fill text-primary"></i>
+          <span>Información Académica</span>
+        </h5>
 
-        <!-- TOPBAR -->
-        <header class="bg-white border-bottom sticky-top">
-            <div class="container-fluid px-4 py-3">
-                <div class="d-flex justify-content-between align-items-center gap-3">
-
-                    <form (ngSubmit)="buscarDesdeTopbar()" class="position-relative" style="width: 380px; max-width: 100%;">
-                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-6" style="z-index: 5;"></i>
-                        <input
-                            type="text"
-                            name="busqueda"
-                            [(ngModel)]="busqueda"
-                            class="form-control ps-5 campo-busqueda"
-                            placeholder="Buscar materias, tutores...">
-                    </form>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Notificaciones">
-                            <i class="bi bi-bell fs-5"></i>
-                        </button>
-                        <button type="button" class="btn btn-icon btn-light text-secondary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" title="Mensajes">
-                            <i class="bi bi-chat-dots fs-5"></i>
-                        </button>
-
-                        <div class="vr mx-2 text-muted opacity-25" style="height: 24px;"></div>
-
-                        <a routerLink="/alumno/perfil" class="d-block" title="Mi perfil">
-                            <img src="/img/avatar.png" width="42" height="42" class="rounded-circle border" alt="Usuario">
-                        </a>
-                    </div>
-
-                </div>
-            </div>
-        </header>
-
-        <!-- MAIN -->
-        <main class="container-fluid p-4">
-
-            <!-- Botón Volver -->
-            <div class="mb-3">
-                <a routerLink="/alumno/buscar-tutores" class="btn btn-light text-secondary rounded-3 d-inline-flex align-items-center gap-2 border">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Volver a la búsqueda</span>
-                </a>
-            </div>
-
-            @if (errorMsg) {
-                <div class="alerta-error d-flex align-items-center justify-content-between gap-2 mb-4">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        <span>{{ errorMsg }}</span>
-                    </div>
-                    <button type="button" class="btn-close btn-close-sm" (click)="errorMsg = ''"></button>
-                </div>
+        @if (cargando) {
+          <div class="row g-3">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="col-12 col-md-6">
+                <div class="skeleton skeleton-box"></div>
+              </div>
             }
-
-            <!-- HERO DEL PERFIL -->
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-                <div class="banner-perfil position-relative" style="height: 110px;"></div>
-
-                <div class="card-body px-4 pb-4 pt-0">
-                    <div class="d-flex flex-column flex-md-row align-items-center align-items-md-end gap-3" style="margin-top: -45px;">
-                        <img src="/img/avatar.png" class="rounded-circle border border-4 border-white shadow-sm bg-white" width="110" height="110" style="object-fit: cover; z-index: 2;" alt="Tutor">
-
-                        <div class="flex-grow-1 text-center text-md-start pt-md-4 mb-1 w-100">
-                            @if (cargando) {
-                                <div class="skeleton skeleton-title mb-2 mx-auto mx-md-0"></div>
-                                <div class="skeleton skeleton-badge mx-auto mx-md-0"></div>
-                            } @else {
-                                <h3 class="fw-bold text-dark mb-1">{{ tutor?.nombre }} {{ tutor?.apellidos || '' }}</h3>
-                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fs-7 fw-semibold">
-                                    Tutor UniMentor
-                                </span>
-                            }
-                        </div>
-                    </div>
-                </div>
+          </div>
+        } @else {
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <span class="text-muted small d-block mb-1">Universidad</span>
+                <span class="fw-semibold text-dark">{{ tutor?.universidad || '-' }}</span>
+              </div>
             </div>
 
-            <!-- DETALLES Y RESERVA -->
-            <div class="row g-4">
-
-                <div class="col-12 col-lg-8">
-                    <div class="card border-0 shadow-sm rounded-4 p-4">
-                        <h5 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
-                            <i class="bi bi-mortarboard-fill text-primary"></i>
-                            <span>Información Académica</span>
-                        </h5>
-
-                        @if (cargando) {
-                            <div class="row g-3">
-                                @for (i of [1, 2, 3, 4]; track i) {
-                                    <div class="col-12 col-md-6">
-                                        <div class="skeleton skeleton-box"></div>
-                                    </div>
-                                }
-                            </div>
-                        } @else {
-                            <div class="row g-3">
-                                <div class="col-12 col-md-6">
-                                    <div class="p-3 bg-light rounded-3 h-100">
-                                        <span class="text-muted fs-7 d-block mb-1">Universidad</span>
-                                        <span class="fw-semibold text-dark fs-6">{{ tutor?.universidad || '-' }}</span>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 col-md-6">
-                                    <div class="p-3 bg-light rounded-3 h-100">
-                                        <span class="text-muted fs-7 d-block mb-1">Carrera</span>
-                                        <span class="fw-semibold text-dark fs-6">{{ tutor?.carrera || '-' }}</span>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 col-md-6">
-                                    <div class="p-3 bg-light rounded-3 h-100">
-                                        <span class="text-muted fs-7 d-block mb-1">Materia que imparte</span>
-                                        <span class="fw-semibold text-dark fs-6">{{ tutor?.materia || '-' }}</span>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 col-md-6">
-                                    <div class="p-3 bg-light rounded-3 h-100">
-                                        <span class="text-muted fs-7 d-block mb-1">Correo de contacto</span>
-                                        <span class="fw-semibold text-dark fs-6 text-break">{{ tutor?.correo || '-' }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-
-                <div class="col-12 col-lg-4">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 90px;">
-                        <h5 class="fw-bold text-dark mb-3">Solicitar Tutoría</h5>
-
-                        @if (cargando) {
-                            <div class="skeleton skeleton-line mb-3"></div>
-                            <div class="skeleton skeleton-box mb-3"></div>
-                            <div class="skeleton skeleton-btn"></div>
-                        } @else {
-                            <div class="d-flex align-items-baseline justify-content-between mb-3 pb-3 border-bottom">
-                                <span class="text-muted fs-7">Costo</span>
-                                <span class="fs-4 fw-bold text-primary">
-                                    {{ tutor?.precio || 0 | currency:'MXN':'symbol-narrow':'1.0-0' }} <small class="fs-7 fw-normal text-muted">/ hora</small>
-                                </span>
-                            </div>
-
-                            <div class="mb-4">
-                                <label class="text-muted fs-7 d-block mb-1">Modalidad</label>
-                                <div class="d-flex align-items-center gap-2 text-dark fw-medium bg-light p-2 rounded-3">
-                                    <i class="bi bi-laptop text-primary"></i>
-                                    <span>{{ tutor?.modalidad || '-' }}</span>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                (click)="solicitarTutoria()"
-                                [disabled]="enviando || !tutor"
-                                class="btn btn-unimentor-primary w-100 py-3 rounded-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm mb-2">
-                                @if (enviando) {
-                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                                    <span>Enviando solicitud...</span>
-                                } @else {
-                                    <i class="bi bi-send-fill"></i>
-                                    <span>Solicitar Tutoría</span>
-                                }
-                            </button>
-
-                            <a routerLink="/alumno/buscar-tutores" class="btn btn-light text-secondary w-100 py-2 rounded-3 text-center fw-medium">
-                                Regresar
-                            </a>
-                        }
-                    </div>
-                </div>
-
+            <div class="col-12 col-md-6">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <span class="text-muted small d-block mb-1">Carrera</span>
+                <span class="fw-semibold text-dark">{{ tutor?.carrera || '-' }}</span>
+              </div>
             </div>
 
-        </main>
-
-    </div>
-
-</div>
-
-<!-- Modal personalizado de solicitud enviada -->
-@if (mostrarModalExito) {
-    <div class="modal-backdrop-unimentor">
-        <div class="modal-card-unimentor text-center">
-            <div class="icono-modal icono-success mx-auto mb-3">
-                <i class="bi bi-check-lg"></i>
+            <div class="col-12 col-md-6">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <span class="text-muted small d-block mb-1">Semestre</span>
+                <span class="fw-semibold text-dark">{{ tutor?.semestre ? tutor?.semestre + '° semestre' : '-' }}</span>
+              </div>
             </div>
-            <h4 class="fw-bold mb-2">¡Solicitud enviada!</h4>
-            <p class="text-secondary mb-4">
-                Tu solicitud para <strong>{{ tutor?.materia }}</strong> con {{ tutor?.nombre }} fue enviada correctamente.
-            </p>
-            <button
-                type="button"
-                class="btn btn-unimentor-primary w-100 py-2 rounded-3 fw-semibold"
-                (click)="irAMisTutorias()">
-                Ver mis tutorías
-            </button>
+
+            <div class="col-12 col-md-6">
+              <div class="p-3 bg-light rounded-3 h-100">
+                <span class="text-muted small d-block mb-1">Correo de contacto</span>
+                <span class="fw-semibold text-dark text-break">{{ tutor?.correo || '-' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <span class="text-muted small d-block mb-2">Materias disponibles</span>
+            <div class="d-flex flex-wrap gap-2">
+              @if (tutor && tutor.materias.length > 0) {
+                @for (mat of tutor.materias; track mat) {
+                  <span class="badge chip-materia">{{ mat }}</span>
+                }
+              } @else {
+                <span class="badge chip-materia">{{ tutor?.materia || 'General' }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Descripción personal y experiencia -->
+      @if (!cargando && (tutor?.descripcion || tutor?.experiencia)) {
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-person-lines-fill text-primary"></i>
+            <span>Sobre el tutor</span>
+          </h5>
+
+          @if (tutor?.descripcion) {
+            <div class="mb-3">
+              <span class="text-muted small fw-semibold d-block mb-1">Descripción personal</span>
+              <p class="text-secondary mb-0">{{ tutor?.descripcion }}</p>
+            </div>
+          }
+
+          @if (tutor?.experiencia) {
+            <div>
+              <span class="text-muted small fw-semibold d-block mb-1">Experiencia dando asesorías</span>
+              <p class="text-secondary mb-0">{{ tutor?.experiencia }}</p>
+            </div>
+          }
         </div>
+      }
     </div>
-}
 
-<!-- Modal personalizado para confirmar cierre de sesión -->
-@if (mostrarModalLogout) {
-    <div class="modal-backdrop-unimentor" (click)="cancelarLogout()">
-        <div class="modal-card-unimentor text-center" (click)="$event.stopPropagation()">
-            <div class="icono-modal icono-danger mx-auto mb-3">
-                <i class="bi bi-box-arrow-right"></i>
+    <!-- Tarjeta de reserva -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4 sticky-lg-top" style="top: 90px;">
+        <h5 class="fw-bold text-dark mb-3">Solicitar Tutoría</h5>
+
+        @if (cargando) {
+          <div class="skeleton skeleton-line mb-3"></div>
+          <div class="skeleton skeleton-box mb-3"></div>
+          <div class="skeleton skeleton-btn"></div>
+        } @else {
+          <div class="d-flex align-items-baseline justify-content-between mb-3 pb-3 border-bottom">
+            <span class="text-muted small">Costo</span>
+            <span class="fs-4 fw-bold text-primary">
+              {{ tutor?.precio || 0 | currency:'MXN':'symbol-narrow':'1.0-0' }}
+              <small class="fs-7 fw-normal text-muted">/ hora</small>
+            </span>
+          </div>
+
+          <div class="mb-4">
+            <label class="text-muted small d-block mb-1">Modalidad</label>
+            <div class="d-flex align-items-center gap-2 text-dark fw-medium bg-light p-2 rounded-3">
+              <i class="bi bi-laptop text-primary"></i>
+              <span>{{ tutor?.modalidad || '-' }}</span>
             </div>
-            <h4 class="fw-bold mb-2">¿Cerrar sesión?</h4>
-            <p class="text-secondary mb-4">
-                Tendrás que volver a ingresar tu correo y contraseña para acceder a tus tutorías.
-            </p>
-            <div class="d-flex gap-2">
-                <button
-                    type="button"
-                    class="btn btn-light flex-fill rounded-3 fw-semibold"
-                    [disabled]="cerrandoSesion"
-                    (click)="cancelarLogout()">
-                    Cancelar
-                </button>
-                <button
-                    type="button"
-                    class="btn btn-danger flex-fill rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2"
-                    [disabled]="cerrandoSesion"
-                    (click)="confirmarLogout()">
-                    @if (cerrandoSesion) {
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                        <span>Saliendo...</span>
-                    } @else {
-                        <span>Sí, salir</span>
-                    }
-                </button>
-            </div>
-        </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="solicitarTutoria()"
+            [disabled]="enviando || !tutor"
+            class="btn btn-unimentor-primary w-100 py-3 rounded-3 fw-bold d-flex align-items-center justify-content-center gap-2 shadow-sm mb-2">
+            @if (enviando) {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <span>Enviando solicitud...</span>
+            } @else {
+              <i class="bi bi-send-fill"></i>
+              <span>Solicitar Tutoría</span>
+            }
+          </button>
+
+          <a routerLink="/alumno/buscar-tutores" class="btn btn-light text-secondary w-100 py-2 rounded-3 text-center fw-medium">
+            Regresar
+          </a>
+        }
+      </div>
     </div>
-}
+
+  </div>
+
+</app-layout>
+
+<app-modal-confirmacion
+  [visible]="mostrarModalExito"
+  titulo="¡Solicitud enviada!"
+  [mensaje]="'Tu solicitud para ' + (tutor?.materia || '') + ' con ' + (tutor?.nombre || '') + ' fue enviada correctamente.'"
+  textoConfirmar="Ver mis tutorías"
+  [mostrarCancelar]="false"
+  tipo="success"
+  icono="bi-check-lg"
+  (confirmar)="irAMisTutorias()">
+</app-modal-confirmacion>
